@@ -55,7 +55,7 @@ main:has(.wall){padding:0;max-width:none}
 .reader::backdrop{background:#2f203e85;backdrop-filter:blur(3px)}
 .reader h2{font-size:35px}.reader p{font:19px/1.5 Georgia}.reader img{width:100%;max-height:215px;object-fit:cover}
 @media(max-width:500px){.wallbar{font-size:12px}.wallbar button{padding:8px 11px}.wallhead{padding:14px 5vw}.wallhead a{max-width:80px}}
-</style></head><body><header><a href="#scrapbook" class="logo"><span aria-hidden="true" class="face">☺</span><span>Operation <br>Appreciation</span></a><nav aria-label="Community stories"><a href="#scrapbook">Scrapbook</a><a href="#blog">Community blog</a><a href="#workers">Worker spotlight</a></nav></header><main id="main"></main><footer><b>Operation Appreciation · Singapore</b><span>Concept edition · Fictional stories and AI-generated photographs.</span></footer>
+.wall{background:#fffefa;height:clamp(420px,calc(100svh - 213px),1050px)}.floatpost{left:0;top:0}.floatpost>*{pointer-events:none}.wallbar div{white-space:nowrap}.floatpost:focus-visible{outline:4px solid #442d8a}</style></head><body><header><a href="#scrapbook" class="logo"><span aria-hidden="true" class="face">☺</span><span>Operation <br>Appreciation</span></a><nav aria-label="Community stories"><a href="#scrapbook">Scrapbook</a><a href="#blog">Community blog</a><a href="#workers">Worker spotlight</a></nav></header><main id="main"></main><footer><b>Operation Appreciation · Singapore</b><span>Concept edition · Fictional stories and AI-generated photographs.</span></footer>
 <script>
 const groups={blog:'Community blog',workers:'Worker spotlight'};
 const entries={
@@ -164,97 +164,117 @@ const posts=Array.from({length:12},(_,i)=>({
 }));
 // Each repeating tile contains all twelve posts, interleaving prints and notes.
 const slots=[0,6,1,10,7,2,9,3,4,11,5,8];
-function blogWall(){return '<div class="wallhead"><div><small>Singapore commute scrapbook</small><h1>Community blog</h1></div><a class="back" href="#scrapbook">Back to scrapbook</a></div><section class="stage"><div class="wall" tabindex="0" role="region" aria-label="Community posts. Pan with arrow keys or drag. Tab to a post and press Enter to read."><div class="field"></div></div><div class="wallbar"><span>Drag to explore · Tap to read</span><div><button aria-label="Zoom out">−</button> <button>Recentre</button> <button aria-label="Zoom in">+</button></div></div></section><dialog class="reader" aria-labelledby="post-title"><small>Community blog · Placeholder</small><h2 id="post-title"></h2><div class="copy"></div><form method="dialog"><button>Back to canvas</button></form></dialog>'}
+function blogWall(){return '<div class="wallhead"><div><small>Singapore commute scrapbook</small><h1>Community blog</h1></div><a class="back" href="#scrapbook">Back to scrapbook</a></div><section class="stage"><div class="wall" tabindex="0" role="region" aria-label="Community posts. Use up and down for depth, left and right to pan. Tab to a post and press Enter to read."><div class="field"></div></div><div class="wallbar"><span>Scroll or swipe vertically for depth · Drag sideways · Tap to read</span><div><button aria-label="Previous layer">‹</button> <button>Recentre</button> <button aria-label="Next layer">›</button></div></div></section><dialog class="reader" aria-labelledby="post-title"><small>Community blog · Placeholder</small><h2 id="post-title"></h2><div class="copy"></div><form method="dialog"><button>Back to canvas</button></form></dialog>'}
 let releaseWall=()=>{};
 function setupWall(key){
  const wall=document.querySelector('.wall'),field=wall.firstElementChild;
  const dialog=document.querySelector('.reader');
- const initial=Math.max(0,posts.findIndex(p=>p.id===key));
- const index=slots.indexOf(initial);
+ const index=slots.indexOf(Math.max(0,posts.findIndex(p=>p.id===key)));
  const mod=(a,b)=>(a%b+b)%b;
- const point=(c,r)=>[c*268+mod(r,3)*68,r*244+[0,18,-9,13][mod(c,4)]];
- const origin=point(index%4,Math.floor(index/4));
- let [x,y]=origin,scale=wall.clientWidth<550?.82:1;
- let pointer=null,block=false,raf=0,vx=0,vy=0;
+ const motion=matchMedia('(prefers-reduced-motion:reduce)');
  const nodes=new Map();
- function stop(){cancelAnimationFrame(raf);raf=0}
+ let x=0,depth=0,targetX=0,targetDepth=0,frame=0,last=0,gesture=null,dragged=false;
+ function stop(){
+  cancelAnimationFrame(frame);frame=0;last=0;targetX=x;targetDepth=depth;
+ }
  function read(post,button){
   stop();button.focus({preventScroll:true});
   dialog.querySelector('h2').textContent=post.label;
   dialog.querySelector('.copy').innerHTML=photo(post.image)+'<p>'+post.text+'</p>';
   dialog.showModal();
  }
+ function card(layer,col){
+  const i=slots[mod(index+layer*5+col,slots.length)];
+  const post=posts[i],button=document.createElement('button');
+  button.className='floatpost'+(post.image===null?'':' withphoto');
+  button.style.setProperty('--tone',paper[i%6]);
+  button.style.setProperty('--tape',tapes[i%6]);
+  button.innerHTML=photo(post.image)+'<small>'+post.label+'</small>'+lorem;
+  button.setAttribute('aria-label','Read '+post.label);
+  button.onclick=e=>{if(!dragged||!e.detail)read(post,button)};
+  field.append(button);
+  return button;
+ }
  function draw(){
-  const halfW=wall.clientWidth/(2*scale),halfH=wall.clientHeight/(2*scale);
-  field.style.transform='scale('+scale+')';
-  wall.style.backgroundPosition=(-x*scale%18)+'px '+(-y*scale%18)+'px';
+  const w=wall.clientWidth,h=wall.clientHeight,base=w<550?.83:1;
+  const spacing=w<550?310:405;
   const seen=new Set();
-  for(let r=Math.floor((y-halfH-140)/244);r<=Math.ceil((y+halfH+140)/244);r++){
-   for(let c=Math.floor((x-halfW-270)/268);c<=Math.ceil((x+halfW+125)/268);c++){
-    const [px,py]=point(c,r);
-    if(Math.abs(px-x)>halfW+125||Math.abs(py-y)>halfH+130)continue;
-    const id=c+','+r;
+  // Project fixed world positions through the camera. Recycle layers beyond the fog.
+  for(let layer=Math.floor(depth)-4;layer<=Math.ceil(depth);layer++){
+   const distance=depth-layer;
+   if(distance<=-.69||distance>=4.5)continue;
+   const scale=base/(1+.77*distance);
+   const opacity=Math.min(1,(distance+.69)/.58)*Math.pow(1-Math.max(0,distance)/4.5,1.65);
+   const offset=Math.sin(layer*2.37)*spacing*.36;
+   const radius=w/(2*scale)+125;
+   for(let col=Math.ceil((x-offset-radius)/spacing);col<=Math.floor((x-offset+radius)/spacing);col++){
+    const id=layer+','+col;
+    const px=(col*spacing+offset-x+Math.sin(col*4.17)*22)*scale;
+    const py=(Math.sin(col*2.12+layer*1.74)*.32+Math.sin(col*3.37-layer*.82)*.06)*h*scale;
     seen.add(id);
-    let button=nodes.get(id);
-    if(!button){
-     const i=slots[mod(r,3)*4+mod(c,4)],post=posts[i];
-     button=document.createElement('button');
-     button.className='floatpost'+(post.image===null?'':' withphoto')+(px===origin[0]&&py===origin[1]?' current':'');
-     button.style.setProperty('--tone',paper[i%6]);
-     button.style.setProperty('--tape',tapes[i%6]);
-     button.style.setProperty('--angle',[-6,4,-3,6,2,-4][i%6]+'deg');
-     button.innerHTML=photo(post.image)+'<small>'+post.label+'</small>'+lorem;
-     button.setAttribute('aria-label','Read '+post.label);
-     button.onclick=e=>{if(!block||!e.detail)read(post,button)};
-     nodes.set(id,button);field.append(button);
-    }
-    button.style.left=(px-x)+'px';button.style.top=(py-y)+'px';
-    button.tabIndex=Math.abs(px-x)<=halfW&&Math.abs(py-y)<=halfH?0:-1;
+    if(!nodes.has(id))nodes.set(id,card(layer,col));
+    const b=nodes.get(id);
+    b.style.transform='translate('+px+'px,'+py+'px) translate(-50%,-50%) scale('+scale+') rotate('+(Math.sin(layer+col*2.55)*4)+'deg)';
+    b.style.zIndex=String(10+layer-Math.floor(depth));
+    b.style.opacity=opacity;
+    b.inert=opacity<.16;
+    b.tabIndex=opacity>=.35&&Math.abs(px)<w/2&&Math.abs(py)<h/2?0:-1;
    }
   }
-  for(const [id,button] of nodes)if(!seen.has(id)){if(button===document.activeElement)wall.focus({preventScroll:true});button.remove();nodes.delete(id)}
+  for(const [id,b] of nodes)if(!seen.has(id)){if(document.activeElement===b)wall.focus({preventScroll:true});b.remove();nodes.delete(id)}
  }
- function pan(dx,dy){x-=dx/scale;y-=dy/scale;draw()}
+ function tick(t){
+  const dt=last?Math.min(42,t-last):16;last=t;
+  const k=motion.matches?1:1-Math.exp(-dt/83);
+  x+=(targetX-x)*k;depth+=(targetDepth-depth)*k;
+  if(Math.abs(x-targetX)<.1&&Math.abs(depth-targetDepth)<.0005){
+   x=targetX;depth=targetDepth;last=0;frame=0;
+  }else frame=requestAnimationFrame(tick);
+  draw();
+ }
+ function schedule(){if(!frame)frame=requestAnimationFrame(tick)}
  wall.onpointerdown=e=>{
   if(e.button!==0||!e.isPrimary)return;
-  stop();block=false;vx=vy=0;
-  pointer={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp};
+  stop();dragged=false;
+  gesture={id:e.pointerId,x:e.clientX,y:e.clientY,axis:null};
   e.target.setPointerCapture(e.pointerId);
  };
  wall.onpointermove=e=>{
-  if(pointer?.id!==e.pointerId)return;
-  const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;
-  if(!block&&Math.hypot(dx,dy)<7)return;
-  if(!block){wall.setPointerCapture(e.pointerId);wall.classList.add('drag');block=true}
-  const dt=Math.max(e.timeStamp-pointer.t,12);
-  vx=Math.max(-1.6,Math.min(1.6,dx/dt));vy=Math.max(-1.6,Math.min(1.6,dy/dt));
-  pointer={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp};
-  pan(dx,dy);
+  if(gesture?.id!==e.pointerId)return;
+  const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;
+  if(!gesture.axis){
+   if(Math.hypot(dx,dy)<7)return;
+   gesture.axis=Math.abs(dy)>Math.abs(dx)?'depth':'side';
+   dragged=true;wall.setPointerCapture(e.pointerId);wall.classList.add('drag');
+  }
+  if(gesture.axis==='depth')targetDepth-=dy/185;
+  else targetX-=dx/(wall.clientWidth<550?.83:1);
+  gesture.x=e.clientX;gesture.y=e.clientY;schedule();
  };
- function end(e){
-  if(pointer?.id!==e.pointerId)return;
-  const glide=block&&e.type==='pointerup'&&e.timeStamp-pointer.t<70&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
-  pointer=null;wall.classList.remove('drag');
-  if(!glide)return;
-  let last=performance.now();
-  function coast(now){const dt=Math.min(32,now-last);last=now;const decay=Math.exp(-dt/120);vx*=decay;vy*=decay;pan(vx*dt,vy*dt);if(Math.hypot(vx,vy)>.03)raf=requestAnimationFrame(coast)}
-  raf=requestAnimationFrame(coast);
- }
+ function end(e){if(gesture?.id===e.pointerId){gesture=null;wall.classList.remove('drag')}}
  wall.onpointerup=end;wall.onpointercancel=end;
- wall.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey)return;e.preventDefault();stop();const unit=e.deltaMode===1?18:e.deltaMode===2?wall.clientHeight:1;pan(-e.deltaX*unit,-e.deltaY*unit)},{passive:false});
+ wall.addEventListener('wheel',e=>{
+  if(e.ctrlKey||e.metaKey)return;
+  e.preventDefault();
+  const unit=e.deltaMode===1?18:e.deltaMode===2?wall.clientHeight:1;
+  if(Math.abs(e.deltaX)>Math.abs(e.deltaY))targetX+=e.deltaX*unit;
+  else targetDepth+=Math.max(-1,Math.min(1,e.deltaY*unit/270));
+  schedule();
+ },{passive:false});
  wall.onkeydown=e=>{
-  const d={ArrowLeft:[150,0],ArrowRight:[-150,0],ArrowUp:[0,150],ArrowDown:[0,-150]}[e.key];
-  if(!d||e.altKey||e.metaKey||e.ctrlKey)return;
-  e.preventDefault();wall.focus({preventScroll:true});stop();pan(...d);
+  if(e.ctrlKey||e.metaKey||e.altKey||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
+  e.preventDefault();wall.focus({preventScroll:true});
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft')targetX+=e.key==='ArrowRight'?230:-230;
+  else targetDepth+=e.key==='ArrowDown'?1:-1;
+  schedule();
  };
- const [out,reset,plus]=document.querySelectorAll('.wallbar button');
- function zoom(amount){stop();scale=Math.min(1.3,Math.max(.68,scale+amount));draw()}
- out.onclick=()=>zoom(-.12);plus.onclick=()=>zoom(.12);
- reset.onclick=()=>{stop();[x,y]=origin;draw()};
+ const [prev,reset,next]=document.querySelectorAll('.wallbar button');
+ prev.onclick=()=>{targetDepth--;schedule()};
+ next.onclick=()=>{targetDepth++;schedule()};
+ reset.onclick=()=>{stop();x=depth=targetX=targetDepth=0;draw()};
  const obs=new ResizeObserver(draw);obs.observe(wall);draw();
  releaseWall=()=>{stop();obs.disconnect();if(dialog.open)dialog.close();releaseWall=()=>{}};
 }
-
 function render(event){
  releaseWall();
  if(animation){animation.cancel();animation=null;}
