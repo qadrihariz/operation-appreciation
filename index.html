@@ -82,6 +82,27 @@ main:has(.wall){padding:0;max-width:none}
  .sheet.worker .note small{margin-top:6px}
  .turnbar{gap:6px}.turnbar button{min-height:44px}.turnbar output{white-space:nowrap;font-size:12px}
 }
+@media(max-width:740px) and (orientation:portrait){
+.volume{width:100%;aspect-ratio:3/2;min-height:212px;padding:4px 5px 10px}
+.volume .spread{height:100%;grid-template-rows:minmax(0,1fr)}
+.volume .sheet{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) 24px;gap:5px;padding:6px 9px 2px}
+.volume .sheet:not(.right) .tag,.volume .sheet.right h2{display:none}
+.volume .sheet .tag{justify-self:start;align-self:center}
+.volume .sheet h2{font-size:clamp(17px,4.8vw,26px);margin:0;line-height:1.1}
+.volume .sheet .notes{grid-template-rows:repeat(3,minmax(0,1fr));gap:6px;margin:0}
+.volume .sheet .scrap{display:flex;flex-direction:column;justify-content:center;padding:3px 7px;min-width:0;min-height:0}
+.volume .scrap b{font-size:10px}
+.volume .scrap:before{height:7px;top:-3px}
+.volume .sheet .scrap p,.volume .sheet.worker .note span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;margin:1px 0 0}
+.volume .folio{margin:0;font-size:10px}
+.volume .folio a{min-height:24px}
+.volume .sheet.worker .collage{margin:0;min-height:0}
+.volume .sheet.worker .collage>a{display:flex;flex-direction:column;height:100%}
+.volume .sheet.worker .print{display:flex;flex-direction:column;flex:1;min-height:0;padding:4px}
+.volume .sheet.worker .print img{flex:1;min-height:0;height:0;object-position:center 35%}
+.volume .sheet.worker .print b{min-height:0;font-size:13px}
+.volume .sheet.worker .note{padding:2px 5px;margin-top:2px}
+}
 </style></head><body><header><a href="#scrapbook" class="logo"><span aria-hidden="true" class="face">☺</span><span>Operation <br>Appreciation</span></a><nav aria-label="Community stories"><a href="#scrapbook">Scrapbook</a><a href="#blog">Community blog</a><a href="#workers">Worker spotlight</a></nav></header><main id="main"></main><footer><b>Operation Appreciation · Singapore</b><span>Concept edition · Sample stories and AI-generated photos · Community notes are visitor submissions.</span></footer>
 <script>
 const groups={blog:'Community blog',workers:'Worker spotlight'};
