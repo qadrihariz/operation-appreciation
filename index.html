@@ -10,6 +10,29 @@
 .notes{display:grid;grid-template-columns:1fr 1fr;gap:18px 14px}.scrap{display:block;position:relative;background:var(--paper);box-shadow:1px 4px 5px #4330172b;padding:16px 14px;transform:rotate(-2deg);transition:transform .18s}.scrap:first-child{grid-column:1/-1;transform:rotate(-1deg)}.scrap:last-child{transform:rotate(3deg)}.scrap:hover,.scrap:focus-visible{transform:translateY(-2px)}.scrap:before{content:'';position:absolute;top:-7px;left:45%;width:46px;height:15px;transform:rotate(-5deg);background:repeating-linear-gradient(55deg,#ffffff88 0 4px,transparent 4px 8px),var(--tape)}.scrap b{font:700 12px monospace;text-transform:uppercase;letter-spacing:.08em}.scrap p{font:italic 17px/1.28 Georgia,serif;margin:9px 0 0}.folio{display:flex;justify-content:space-between;margin-top:24px;font:12px monospace}.turnbar{display:flex;align-items:center;justify-content:center;gap:14px;margin:25px 0 0}.turnbar button{font:700 15px Arial;padding:11px 17px;cursor:pointer;border:1.5px solid;border-radius:24px;background:#cbf880}.turnbar button[aria-disabled=true]{background:#eee8dd;color:#665e56;cursor:default}.turnbar output{font:14px monospace}.flap{position:absolute;top:0;height:100%;width:50%;z-index:3;transform-style:preserve-3d;pointer-events:none}.flap .sheet{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}.flap .sheet:nth-child(2){transform:rotateY(180deg)}.worker .collage{height:240px}.spread{touch-action:pan-y pinch-zoom}
 @media(max-width:740px){.spread{grid-template-columns:1fr}.flap{width:100%}.sheet{min-height:398px}.turnbar{gap:8px}.turnbar button{font-size:13px;padding:10px}.notes{gap:17px 10px}.scrap{padding:15px 10px}.scrap p{font-size:16px}.sheet h2{font-size:34px}}
 @media(prefers-reduced-motion:reduce){.scrap{transition:none}}
+
+main:has(.portraits){max-width:none;padding:0}
+.gallery-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 5vw;background:#fff9ed}
+.portraits{background:#e4d9ff}
+.portraits article{max-width:none;margin:0;padding:clamp(36px,6vw,85px) 6vw;background:radial-gradient(ellipse at 17% 29%,#fff9ea 0,transparent 54%),linear-gradient(125deg,var(--glow),var(--wash));perspective:1300px}
+.portraits article.bus{--glow:#fbb2d0;--wash:#d3bdff;--ink:#ffbe73}
+.portraits article.rail{--glow:#bfdfff;--wash:#d0efac;--ink:#c1ed8d}
+.pair{max-width:1120px;margin:auto;display:grid;grid-template-columns:minmax(0,.96fr) minmax(0,1.04fr);gap:clamp(32px,7vw,105px);align-items:center}
+.pair figure{margin:0;position:relative;isolation:isolate;background:#fffcf4;padding:10px;box-shadow:0 16px 29px -13px #35283763}
+.pair figure:before{content:'';position:absolute;inset:0;z-index:-1;background:#fff8ed;transform:rotate(-4deg);box-shadow:0 6px 14px #39214930}
+.pair figure img{display:block;width:100%;height:clamp(325px,34vw,480px);max-height:none;object-position:center 44%;border-radius:0}
+.pair figcaption{display:flex;justify-content:space-between;gap:5px;padding:10px 2px 2px;font:700 12px monospace;text-transform:uppercase}
+.pair .tag{background:var(--ink)}
+.pair h1,.pair h2{font-size:clamp(44px,6.7vw,98px);margin:16px 0 18px}
+.pair blockquote{font:italic 600 clamp(23px,2.3vw,35px)/1.15 Georgia;margin:0 0 15px}
+.pair p{font-size:17px;line-height:1.55;margin:12px 0}
+.gallery-foot{text-align:center;padding:25px}
+@media(prefers-reduced-motion:no-preference){
+@keyframes approach{from{transform:translateZ(-140px) translateY(14px);opacity:.65}to{transform:translateZ(0);opacity:1}}
+.portraits article:first-child .pair{animation:approach .48s ease-out}
+@supports(animation-timeline:view()){.portraits article+article .pair{animation:approach linear both;animation-timeline:view();animation-range:entry 0% entry 85%}}
+}
+@media(max-width:660px){.portraits article{padding:31px 5vw}.pair{grid-template-columns:minmax(0,38fr) minmax(0,62fr);gap:18px;align-items:start}.pair figure{position:sticky;top:24px;padding:5px}.pair figure img{height:clamp(172px,45vw,245px)}.pair figcaption{flex-wrap:wrap;font-size:10px}.pair h1,.pair h2{font-size:40px}.pair p{font-size:16px}.gallery-head{font-size:14px}.pair blockquote{font-size:21px}}
 </style></head><body><header><a href="#scrapbook" class="logo"><span aria-hidden="true" class="face">☺</span><span>Operation <br>Appreciation</span></a><nav aria-label="Community stories"><a href="#scrapbook">Scrapbook</a><a href="#blog">Community blog</a><a href="#workers">Worker spotlight</a></nav></header><main id="main"></main><footer><b>Operation Appreciation · Singapore</b><span>Concept edition · Fictional stories and AI-generated photographs.</span></footer>
 <script>
 const groups={blog:'Community blog',workers:'Worker spotlight'};
@@ -96,12 +119,26 @@ narrow.addEventListener('change',()=>{if(document.querySelector('.spread'))rende
 
 function collection(key){return '<a class="back" href="#scrapbook">Back to scrapbook</a><h1>'+groups[key]+'</h1><small>Fictional sample collection</small><div class="collection">'+Object.entries(entries).filter(([,e])=>e[0]===key).map(([id,[,title,meta,n,lead]])=>'<a class="card" href="#'+id+'">'+photo(n)+'<small>'+meta+'</small><h2>'+title+'</h2><p>'+lead+'</p><b>Read story ↗</b></a>').join('')+'</div>'}
 function detail([group,title,meta,n,lead,body]){return '<article><a href="#'+group+'" class="back">Browse '+groups[group].toLowerCase()+'</a><h1>'+title+'</h1><small>'+meta+' · Fictional sample</small><p>'+photo(n)+'</p><p>'+lead+'</p><p>'+body+'</p><a class="button" href="#scrapbook">Back to scrapbook</a></article>'}
+
+function workerGallery(selected){
+ const workers=Object.values(entries).filter(e=>e[0]==='workers');
+ const start=workers.indexOf(selected);
+ const ordered=workers.slice(start).concat(workers.slice(0,start));
+ const cards=ordered.map(([,name,meta,n,lead,body],i)=>{
+  const [month,role]=meta.split(' · ');
+  const end=lead.indexOf('”')+1;
+  const quote=end?'<blockquote>'+lead.slice(0,end)+'</blockquote>':'';
+  const heading=i?'h2':'h1';
+  return '<article class="'+(role==='Bus captain'?'bus':'rail')+'"><div class="pair"><figure>'+photo(n)+'<figcaption><span>'+month+'</span><span>Spotlight</span></figcaption></figure><div><span class="tag">'+role+'</span><'+heading+'>'+name+'</'+heading+'>'+quote+'<p>'+lead.slice(end).trim()+'</p><p>'+body+'</p><small>Fictional sample</small></div></div></article>';
+ }).join('');
+ return '<div class="gallery-head"><a class="back" href="#scrapbook">Back to scrapbook</a><a class="back" href="#workers">All worker spotlights</a></div><section class="portraits" aria-label="Monthly worker spotlights">'+cards+'</section><div class="gallery-foot"><a class="button" href="#scrapbook">Back to scrapbook</a></div>';
+}
 function render(event){
  if(animation){animation.cancel();animation=null;}
  const key=location.hash.slice(1);
  const entry=Object.hasOwn(entries,key)?entries[key]:null;
  const group=entry?entry[0]:Object.hasOwn(groups,key)?key:'scrapbook';
- document.querySelector('main').innerHTML=entry?detail(entry):group==='scrapbook'?home():collection(group);
+ document.querySelector('main').innerHTML=entry&&group==="workers"?workerGallery(entry):entry?detail(entry):group==='scrapbook'?home():collection(group);
  document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+group?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  mount();
  const heading=document.querySelector('h1');
