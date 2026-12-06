@@ -33,6 +33,28 @@ main:has(.portraits){max-width:none;padding:0}
 @supports(animation-timeline:view()){.portraits article+article .pair{animation:approach linear both;animation-timeline:view();animation-range:entry 0% entry 85%}}
 }
 @media(max-width:660px){.portraits article{padding:31px 5vw}.pair{grid-template-columns:minmax(0,38fr) minmax(0,62fr);gap:18px;align-items:start}.pair figure{position:sticky;top:24px;padding:5px}.pair figure img{height:clamp(172px,45vw,245px)}.pair figcaption{flex-wrap:wrap;font-size:10px}.pair h1,.pair h2{font-size:40px}.pair p{font-size:16px}.gallery-head{font-size:14px}.pair blockquote{font-size:21px}}
+
+main:has(.wall){padding:0;max-width:none}
+.wallhead{display:flex;align-items:center;justify-content:space-between;padding:19px 5vw;gap:18px}
+.wallhead h1{font-size:clamp(34px,4vw,58px);margin:6px 0}
+.wallhead a{font-size:14px}
+.stage{position:relative}
+.wall{position:relative;height:clamp(390px,calc(100svh - 240px),900px);overflow:clip;touch-action:pinch-zoom;cursor:grab;user-select:none;background:radial-gradient(#9e87ba 1px,transparent 1.2px) 0 0/18px 18px,#ece4fa;border-block:1px solid #907b9d}
+.wall:focus-visible{outline:3px solid #513691;outline-offset:-4px}
+.wall.drag,.wall.drag button{cursor:grabbing}
+.field{position:absolute;left:50%;top:50%;transform-origin:0 0}
+.floatpost{position:absolute;width:206px;border:0;color:#24201c;background:var(--tone);padding:21px 19px;text-align:left;box-shadow:1px 5px 7px #51354b33;cursor:pointer;transform:translate(-50%,-50%) rotate(var(--angle));font:italic 20px/1.2 Georgia,serif}
+.floatpost:before{content:'';position:absolute;top:-8px;left:37%;width:50px;height:17px;background:repeating-linear-gradient(55deg,#ffffff70 0 5px,transparent 5px 9px),var(--tape);transform:rotate(-5deg)}
+.floatpost small{display:block;margin-bottom:10px}.floatpost.withphoto{padding:9px 9px 13px;background:#fffdf3;font-size:16px}
+.floatpost img{display:block;width:100%;height:100px;object-fit:cover;margin-bottom:10px;pointer-events:none}
+.floatpost.current{outline:2px solid #373024;outline-offset:4px}
+.floatpost:hover,.floatpost:focus-visible{box-shadow:1px 8px 16px #39204455;z-index:2}
+.wallbar{display:flex;gap:6px;align-items:center;justify-content:space-between;padding:12px 5vw;font-size:14px}
+.wallbar button,.reader button{background:#fff8e6;border:1px solid #342936;border-radius:24px;padding:9px 15px;cursor:pointer;font-weight:700}
+.reader{width:min(430px,88vw);max-height:81svh;padding:26px;background:#fff8e6;color:#272124;border:2px solid;border-radius:12px;box-shadow:4px 5px #352d38}
+.reader::backdrop{background:#2f203e85;backdrop-filter:blur(3px)}
+.reader h2{font-size:35px}.reader p{font:19px/1.5 Georgia}.reader img{width:100%;max-height:215px;object-fit:cover}
+@media(max-width:500px){.wallbar{font-size:12px}.wallbar button{padding:8px 11px}.wallhead{padding:14px 5vw}.wallhead a{max-width:80px}}
 </style></head><body><header><a href="#scrapbook" class="logo"><span aria-hidden="true" class="face">☺</span><span>Operation <br>Appreciation</span></a><nav aria-label="Community stories"><a href="#scrapbook">Scrapbook</a><a href="#blog">Community blog</a><a href="#workers">Worker spotlight</a></nav></header><main id="main"></main><footer><b>Operation Appreciation · Singapore</b><span>Concept edition · Fictional stories and AI-generated photographs.</span></footer>
 <script>
 const groups={blog:'Community blog',workers:'Worker spotlight'};
@@ -133,13 +155,115 @@ function workerGallery(selected){
  }).join('');
  return '<div class="gallery-head"><a class="back" href="#scrapbook">Back to scrapbook</a><a class="back" href="#workers">All worker spotlights</a></div><section class="portraits" aria-label="Monthly worker spotlights">'+cards+'</section><div class="gallery-foot"><a class="button" href="#scrapbook">Back to scrapbook</a></div>';
 }
+
+const posts=Array.from({length:12},(_,i)=>({
+ id:i<6?'post-'+(i+1):['seat','rain','first','post-10','post-11','post-12'][i-6],
+ label:'Post '+String(i+1).padStart(2,'0'),
+ image:[null,null,null,null,null,null,0,2,2,0,null,null][i],
+ text:lorem+' Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.'
+}));
+// Each repeating tile contains all twelve posts, interleaving prints and notes.
+const slots=[0,6,1,10,7,2,9,3,4,11,5,8];
+function blogWall(){return '<div class="wallhead"><div><small>Singapore commute scrapbook</small><h1>Community blog</h1></div><a class="back" href="#scrapbook">Back to scrapbook</a></div><section class="stage"><div class="wall" tabindex="0" role="region" aria-label="Community posts. Pan with arrow keys or drag. Tab to a post and press Enter to read."><div class="field"></div></div><div class="wallbar"><span>Drag to explore · Tap to read</span><div><button aria-label="Zoom out">−</button> <button>Recentre</button> <button aria-label="Zoom in">+</button></div></div></section><dialog class="reader" aria-labelledby="post-title"><small>Community blog · Placeholder</small><h2 id="post-title"></h2><div class="copy"></div><form method="dialog"><button>Back to canvas</button></form></dialog>'}
+let releaseWall=()=>{};
+function setupWall(key){
+ const wall=document.querySelector('.wall'),field=wall.firstElementChild;
+ const dialog=document.querySelector('.reader');
+ const initial=Math.max(0,posts.findIndex(p=>p.id===key));
+ const index=slots.indexOf(initial);
+ const mod=(a,b)=>(a%b+b)%b;
+ const point=(c,r)=>[c*268+mod(r,3)*68,r*244+[0,18,-9,13][mod(c,4)]];
+ const origin=point(index%4,Math.floor(index/4));
+ let [x,y]=origin,scale=wall.clientWidth<550?.82:1;
+ let pointer=null,block=false,raf=0,vx=0,vy=0;
+ const nodes=new Map();
+ function stop(){cancelAnimationFrame(raf);raf=0}
+ function read(post,button){
+  stop();button.focus({preventScroll:true});
+  dialog.querySelector('h2').textContent=post.label;
+  dialog.querySelector('.copy').innerHTML=photo(post.image)+'<p>'+post.text+'</p>';
+  dialog.showModal();
+ }
+ function draw(){
+  const halfW=wall.clientWidth/(2*scale),halfH=wall.clientHeight/(2*scale);
+  field.style.transform='scale('+scale+')';
+  wall.style.backgroundPosition=(-x*scale%18)+'px '+(-y*scale%18)+'px';
+  const seen=new Set();
+  for(let r=Math.floor((y-halfH-140)/244);r<=Math.ceil((y+halfH+140)/244);r++){
+   for(let c=Math.floor((x-halfW-270)/268);c<=Math.ceil((x+halfW+125)/268);c++){
+    const [px,py]=point(c,r);
+    if(Math.abs(px-x)>halfW+125||Math.abs(py-y)>halfH+130)continue;
+    const id=c+','+r;
+    seen.add(id);
+    let button=nodes.get(id);
+    if(!button){
+     const i=slots[mod(r,3)*4+mod(c,4)],post=posts[i];
+     button=document.createElement('button');
+     button.className='floatpost'+(post.image===null?'':' withphoto')+(px===origin[0]&&py===origin[1]?' current':'');
+     button.style.setProperty('--tone',paper[i%6]);
+     button.style.setProperty('--tape',tapes[i%6]);
+     button.style.setProperty('--angle',[-6,4,-3,6,2,-4][i%6]+'deg');
+     button.innerHTML=photo(post.image)+'<small>'+post.label+'</small>'+lorem;
+     button.setAttribute('aria-label','Read '+post.label);
+     button.onclick=e=>{if(!block||!e.detail)read(post,button)};
+     nodes.set(id,button);field.append(button);
+    }
+    button.style.left=(px-x)+'px';button.style.top=(py-y)+'px';
+    button.tabIndex=Math.abs(px-x)<=halfW&&Math.abs(py-y)<=halfH?0:-1;
+   }
+  }
+  for(const [id,button] of nodes)if(!seen.has(id)){if(button===document.activeElement)wall.focus({preventScroll:true});button.remove();nodes.delete(id)}
+ }
+ function pan(dx,dy){x-=dx/scale;y-=dy/scale;draw()}
+ wall.onpointerdown=e=>{
+  if(e.button!==0||!e.isPrimary)return;
+  stop();block=false;vx=vy=0;
+  pointer={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp};
+  e.target.setPointerCapture(e.pointerId);
+ };
+ wall.onpointermove=e=>{
+  if(pointer?.id!==e.pointerId)return;
+  const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;
+  if(!block&&Math.hypot(dx,dy)<7)return;
+  if(!block){wall.setPointerCapture(e.pointerId);wall.classList.add('drag');block=true}
+  const dt=Math.max(e.timeStamp-pointer.t,12);
+  vx=Math.max(-1.6,Math.min(1.6,dx/dt));vy=Math.max(-1.6,Math.min(1.6,dy/dt));
+  pointer={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp};
+  pan(dx,dy);
+ };
+ function end(e){
+  if(pointer?.id!==e.pointerId)return;
+  const glide=block&&e.type==='pointerup'&&e.timeStamp-pointer.t<70&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
+  pointer=null;wall.classList.remove('drag');
+  if(!glide)return;
+  let last=performance.now();
+  function coast(now){const dt=Math.min(32,now-last);last=now;const decay=Math.exp(-dt/120);vx*=decay;vy*=decay;pan(vx*dt,vy*dt);if(Math.hypot(vx,vy)>.03)raf=requestAnimationFrame(coast)}
+  raf=requestAnimationFrame(coast);
+ }
+ wall.onpointerup=end;wall.onpointercancel=end;
+ wall.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey)return;e.preventDefault();stop();const unit=e.deltaMode===1?18:e.deltaMode===2?wall.clientHeight:1;pan(-e.deltaX*unit,-e.deltaY*unit)},{passive:false});
+ wall.onkeydown=e=>{
+  const d={ArrowLeft:[150,0],ArrowRight:[-150,0],ArrowUp:[0,150],ArrowDown:[0,-150]}[e.key];
+  if(!d||e.altKey||e.metaKey||e.ctrlKey)return;
+  e.preventDefault();wall.focus({preventScroll:true});stop();pan(...d);
+ };
+ const [out,reset,plus]=document.querySelectorAll('.wallbar button');
+ function zoom(amount){stop();scale=Math.min(1.3,Math.max(.68,scale+amount));draw()}
+ out.onclick=()=>zoom(-.12);plus.onclick=()=>zoom(.12);
+ reset.onclick=()=>{stop();[x,y]=origin;draw()};
+ const obs=new ResizeObserver(draw);obs.observe(wall);draw();
+ releaseWall=()=>{stop();obs.disconnect();if(dialog.open)dialog.close();releaseWall=()=>{}};
+}
+
 function render(event){
+ releaseWall();
  if(animation){animation.cancel();animation=null;}
  const key=location.hash.slice(1);
  const entry=Object.hasOwn(entries,key)?entries[key]:null;
- const group=entry?entry[0]:Object.hasOwn(groups,key)?key:'scrapbook';
- document.querySelector('main').innerHTML=entry&&group==="workers"?workerGallery(entry):entry?detail(entry):group==='scrapbook'?home():collection(group);
+ const group=posts.some(p=>p.id===key)?"blog":entry?entry[0]:Object.hasOwn(groups,key)?key:'scrapbook';
+ document.querySelector('main').innerHTML=group==="blog"?blogWall():entry&&group==="workers"?workerGallery(entry):entry?detail(entry):group==='scrapbook'?home():collection(group);
  document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+group?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ if(group==="blog")setupWall(key);
  mount();
  const heading=document.querySelector('h1');
  document.title=heading.textContent+' · Operation Appreciation';
