@@ -55,7 +55,34 @@ main:has(.wall){padding:0;max-width:none}
 .reader::backdrop{background:#2f203e85;backdrop-filter:blur(3px)}
 .reader h2{font-size:35px}.reader p{font:19px/1.5 Georgia}.reader img{width:100%;max-height:215px;object-fit:cover}
 @media(max-width:500px){.wallbar{font-size:12px}.wallbar button{padding:8px 11px}.wallhead{padding:14px 5vw}.wallhead a{max-width:80px}}
-.wall{background:#fffefa;height:clamp(420px,calc(100svh - 213px),1050px)}.floatpost{left:0;top:0}.floatpost>*{pointer-events:none}.wallbar div{white-space:nowrap}.floatpost:focus-visible{outline:4px solid #442d8a}.invite{--tone:#ffea67;--tape:#fb83ab;border:2px solid #312333;font:bold italic 26px Georgia;text-align:center;padding:25px 10px}.reader textarea{box-sizing:border-box;width:100%;font:17px/1.4 Arial;margin:10px 0;padding:10px}.reader .copy p,.floatpost{overflow-wrap:anywhere}.reader .copy p{white-space:pre-wrap}</style></head><body><header><a href="#scrapbook" class="logo"><span aria-hidden="true" class="face">☺</span><span>Operation <br>Appreciation</span></a><nav aria-label="Community stories"><a href="#scrapbook">Scrapbook</a><a href="#blog">Community blog</a><a href="#workers">Worker spotlight</a></nav></header><main id="main"></main><footer><b>Operation Appreciation · Singapore</b><span>Concept edition · Sample stories and AI-generated photos · Community notes are visitor submissions.</span></footer>
+.wall{background:#fffefa;height:clamp(420px,calc(100svh - 213px),1050px)}.floatpost{left:0;top:0}.floatpost>*{pointer-events:none}.wallbar div{white-space:nowrap}.floatpost:focus-visible{outline:4px solid #442d8a}.invite{--tone:#ffea67;--tape:#fb83ab;border:2px solid #312333;font:bold italic 26px Georgia;text-align:center;padding:25px 10px}.reader textarea{box-sizing:border-box;width:100%;font:17px/1.4 Arial;margin:10px 0;padding:10px}.reader .copy p,.floatpost{overflow-wrap:anywhere}.reader .copy p{white-space:pre-wrap}
+@media(max-width:740px){
+ main:has(.volume){padding-inline:clamp(7px,2vw,15px)}
+ .volume{padding:5px 5px 13px;border-radius:10px}
+ .spread{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .flap{width:50%}
+ .sheet{min-width:0;min-height:0;padding:18px clamp(10px,3vw,20px) 12px;border-radius:6px 9% 6% 6px / 6px 9px 8px 6px}
+ .sheet.right{border-radius:9% 6px 6px 6% / 9px 6px 6px 8px}
+ .sheet .tag{font-size:10px;letter-spacing:.04em;padding:4px 5px}
+ .sheet h2{font-size:clamp(20px,5.6vw,30px);margin:12px 0 19px}
+ .sheet .notes{grid-template-columns:minmax(0,1fr);gap:16px}
+ .sheet .scrap{padding:12px 9px 10px}
+ .sheet .scrap:before{width:32px;height:12px;top:-5px}
+ .sheet .scrap p,.sheet.worker .note span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+ .sheet .scrap p{font-size:16px;line-height:1.22;margin:5px 0 0}
+ .folio{align-items:center;gap:4px;margin-top:10px;font-size:12px}
+ .folio a{display:flex;align-items:center;min-height:40px}
+ .sheet.worker .collage{height:auto;margin:20px 0 0}
+ .sheet.worker .collage>a{display:block}
+ .sheet.worker .print{position:relative;top:0;left:1%;width:96%;padding:5px 5px 9px;transform:rotate(-2deg)}
+ .sheet.worker .print img{height:clamp(126px,34vw,170px)}
+ .sheet.worker .print b{font-size:15px;line-height:1.2;min-height:2.4em}
+ .sheet.worker .mascot{width:28px;height:29px;font-size:22px;left:-2px}
+ .sheet.worker .note{position:relative;display:block;top:auto;right:auto;padding:10px;width:98%;margin:6px 0 0;transform:rotate(2deg);font-size:16px;line-height:1.2}
+ .sheet.worker .note small{margin-top:6px}
+ .turnbar{gap:6px}.turnbar button{min-height:44px}.turnbar output{white-space:nowrap;font-size:12px}
+}
+</style></head><body><header><a href="#scrapbook" class="logo"><span aria-hidden="true" class="face">☺</span><span>Operation <br>Appreciation</span></a><nav aria-label="Community stories"><a href="#scrapbook">Scrapbook</a><a href="#blog">Community blog</a><a href="#workers">Worker spotlight</a></nav></header><main id="main"></main><footer><b>Operation Appreciation · Singapore</b><span>Concept edition · Sample stories and AI-generated photos · Community notes are visitor submissions.</span></footer>
 <script>
 const groups={blog:'Community blog',workers:'Worker spotlight'};
 const entries={
@@ -74,7 +101,6 @@ const tapes=['#9568e6','#ff9146','#ec6299','#65b781','#709ae8','#e87952'];
 for(let i=0;i<6;i++){
  entries['post-'+(i+1)]=['blog','Community post '+String(i+1).padStart(2,'0'),'Placeholder post',null,lorem,'Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.'];
 }
-const narrow=matchMedia('(max-width:740px)');
 let pos=0,animation=null;
 function sheet(n){
  const worker=n>=2;
@@ -85,7 +111,7 @@ function sheet(n){
  if(worker){
   const name=n===2?'Ravi, bus captain':'Mei, station officer';
   const quote=n===2?'He made my first solo trip feel easy.':'She walked at Dad’s pace.';
-  inside='<div class="collage pink"><a href="#'+id+'">'+print(id,name)+'<span class="note">“'+quote+'”<small>'+(n===2?'December':'November')+'</small></span></a></div>';
+  inside='<div class="collage pink"><a href="#'+id+'">'+print(id,name)+'<span class="note"><span>“'+quote+'”</span><small>'+(n===2?'December':'November')+'</small></span></a></div>';
  }else{
   inside='<div class="notes">';
   for(let j=0;j<3;j++){
@@ -101,43 +127,43 @@ function mount(){
  const spread=document.querySelector('.spread');
  if(!spread)return;
  const prev=document.querySelector('#prev'),next=document.querySelector('#next');
- let touch=null;
+ let touch=null,swiped=false;
+ spread.addEventListener('click',e=>{if(swiped&&e.detail){e.preventDefault();e.stopPropagation()}},true);
  function update(dir=0){
   if(animation)return;
-  const step=narrow.matches?1:2;
+  const step=2;
   const start=Math.floor(pos/step)*step;
   const target=start+step*dir;
   if(target<0||target>=4)return;
   const old=[...spread.children];
   pos=target;
-  spread.innerHTML=sheet(pos)+(step===2?sheet(pos+1):'');
+  spread.innerHTML=sheet(pos)+sheet(pos+1);
   prev.textContent=pos===2?'Community blog':'Previous page';
   next.textContent=pos+step===2?'Flip to worker spotlight':'Next page';
   prev.setAttribute('aria-disabled',pos===0);
   next.setAttribute('aria-disabled',pos+step>=4);
-  document.querySelector('.turnbar output').textContent=(step===2?(pos+1)+'–'+(pos+2):pos+1)+' / 4';
+  document.querySelector('.turnbar output').textContent=((pos+1)+'–'+(pos+2))+' / 4';
   if(!dir||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   const flap=document.createElement('div');
   flap.className='flap';flap.inert=true;flap.setAttribute('aria-hidden','true');
-  flap.style.left=dir>0&&step===2?'50%':'0';
+  flap.style.left=dir>0?'50%':'0';
   flap.style.transformOrigin=dir>0?'left center':'right center';
-  const moving=step===2&&dir>0?1:0;
-  const landing=step===2?1-moving:0;
+  const moving=dir>0?1:0;
+  const landing=1-moving;
   const dest=spread.children[landing];
   flap.append(old[moving]);
-  if(step===2){flap.append(dest.cloneNode(true));dest.replaceWith(old[landing]);}
+  flap.append(dest.cloneNode(true));dest.replaceWith(old[landing]);
   spread.append(flap);spread.inert=true;
-  const turn=flap.animate([{transform:'rotateY(0deg)'},{transform:'rotateY('+(-dir*(step===2?180:92))+'deg)'}],{duration:step===2?680:400,easing:'ease-in-out',fill:'forwards'});
+  const turn=flap.animate([{transform:'rotateY(0deg)'},{transform:'rotateY('+(-dir*180)+'deg)'}],{duration:680,easing:'ease-in-out',fill:'forwards'});
   animation=turn;
-  turn.onfinish=()=>{if(animation!==turn)return;if(step===2)old[landing].replaceWith(dest);flap.remove();spread.inert=false;animation=null;};
+  turn.onfinish=()=>{if(animation!==turn)return;old[landing].replaceWith(dest);flap.remove();spread.inert=false;animation=null;};
  }
  prev.onclick=()=>update(-1);next.onclick=()=>update(1);
- spread.onpointerdown=e=>{if(e.isPrimary)touch=[e.clientX,e.clientY,e.pointerId]};
+ spread.onpointerdown=e=>{swiped=false;if(e.isPrimary)touch=[e.clientX,e.clientY,e.pointerId]};
  spread.onpointercancel=()=>touch=null;
- spread.onpointerup=e=>{if(!touch||touch[2]!==e.pointerId)return;const dx=e.clientX-touch[0],dy=e.clientY-touch[1];touch=null;if(Math.abs(dx)>54&&Math.abs(dx)>Math.abs(dy)*1.5)update(-Math.sign(dx))};
+ spread.onpointerup=e=>{if(!touch||touch[2]!==e.pointerId)return;const dx=e.clientX-touch[0],dy=e.clientY-touch[1];touch=null;if(Math.abs(dx)>54&&Math.abs(dx)>Math.abs(dy)*1.5){swiped=true;update(-Math.sign(dx))}};
  update();
 }
-narrow.addEventListener('change',()=>{if(document.querySelector('.spread'))render()});
 
 function collection(key){return '<a class="back" href="#scrapbook">Back to scrapbook</a><h1>'+groups[key]+'</h1><small>Fictional sample collection</small><div class="collection">'+Object.entries(entries).filter(([,e])=>e[0]===key).map(([id,[,title,meta,n,lead]])=>'<a class="card" href="#'+id+'">'+photo(n)+'<small>'+meta+'</small><h2>'+title+'</h2><p>'+lead+'</p><b>Read story ↗</b></a>').join('')+'</div>'}
 function detail([group,title,meta,n,lead,body]){return '<article><a href="#'+group+'" class="back">Browse '+groups[group].toLowerCase()+'</a><h1>'+title+'</h1><small>'+meta+' · Fictional sample</small><p>'+photo(n)+'</p><p>'+lead+'</p><p>'+body+'</p><a class="button" href="#scrapbook">Back to scrapbook</a></article>'}
