@@ -103,6 +103,10 @@ main:has(.wall){padding:0;max-width:none}
 .volume .sheet.worker .print b{min-height:0;font-size:13px}
 .volume .sheet.worker .note{padding:2px 5px;margin-top:2px}
 }
+ .floatpost .post-open{display:block;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:inherit;font:inherit;pointer-events:auto;cursor:pointer}
+.floatpost .note-heart,.reader .note-heart{pointer-events:auto;min-height:44px;min-width:52px;margin:5px 0 0;padding:4px 10px;border:1px solid currentColor;border-radius:24px;background:#fffaf1;color:#38243b;cursor:pointer;font:600 15px/1.1 system-ui}
+.note-heart[aria-pressed="true"]{color:#96154d;background:#ffe0ec}
+.note-heart:focus-visible,.post-open:focus-visible{outline:3px solid #54258a}
 </style></head><body><header><a href="#scrapbook" class="logo"><span aria-hidden="true" class="face">☺</span><span>Operation <br>Appreciation</span></a><nav aria-label="Community stories"><a href="#scrapbook">Scrapbook</a><a href="#blog">Community blog</a><a href="#workers">Worker spotlight</a></nav></header><main id="main"></main><footer><b>Operation Appreciation · Singapore</b><span>Concept edition · Sample stories and AI-generated photos · Community notes are visitor submissions.</span></footer>
 <script>
 const groups={blog:'Community blog',workers:'Worker spotlight'};
@@ -253,7 +257,59 @@ function setupWall(key){
   }catch{if(alive){notice.dataset.error='1';notice.textContent='Could not load public notes. Retrying shortly.'}}
   finally{loading=false}
  }
- const poll=setInterval(refresh,15000);refresh();
+ const likes=new Map(),pendingLikes=new Set();
+ let likesReady=false,likeVersion=0;
+ const visitorKey='operation-appreciation.like-visitor';
+ let visitor;
+ try{
+  visitor=localStorage.getItem(visitorKey) || crypto.randomUUID();
+  localStorage.setItem(visitorKey,visitor);
+ }catch{visitor=crypto.randomUUID()}
+ async function likeRequest(name,args){
+  const endpoint=new URL('rpc/'+name,url);
+  const response=await fetch(endpoint,{method:'POST',headers,body:JSON.stringify(args),signal:AbortSignal.timeout(10000)});
+  if(!response.ok)throw Error('Could not reach likes');
+  return response.json();
+ }
+ function paintHeart(heart){
+  const id=heart.dataset.noteKey;
+  const state=likes.get(id);
+  const liked=Boolean(state?.liked);
+  heart.textContent=(liked?'♥ ':'♡ ')+(likesReady||state?state?.total??0:'…');
+  heart.setAttribute('aria-pressed',String(liked));
+  heart.setAttribute('aria-label',(liked?'Unlike':'Like')+' '+heart.dataset.label+', '+(state?.total??0)+' likes');
+  heart.disabled=!likesReady||pendingLikes.has(id);
+ }
+ function syncHearts(){for(const heart of document.querySelectorAll('.note-heart'))paintHeart(heart)}
+ async function refreshLikes(){
+  if(document.hidden)return;
+  const version=likeVersion;
+  try{
+   const rows=await likeRequest('community_like_counts',{visitor});
+   if(!alive||version!==likeVersion||pendingLikes.size)return;
+   likes.clear();
+   for(const row of rows)likes.set(row.note_key,row);
+   likesReady=true;syncHearts();
+  }catch{if(alive&&!likesReady)notice.textContent='Likes are unavailable. Retrying shortly.'}
+ }
+ function makeHeart(post){
+  const id=post.publicId||post.id;
+  const heart=document.createElement('button');
+  heart.type='button';heart.className='note-heart';heart.dataset.noteKey=id;heart.dataset.label=post.label;
+  paintHeart(heart);
+  heart.onclick=async event=>{
+   if((field.contains(heart)&&dragged&&event.detail)||pendingLikes.has(id))return;
+   pendingLikes.add(id);likeVersion++;syncHearts();
+   try{
+    const [state]=await likeRequest('set_community_like',{note:id,visitor,wanted:!likes.get(id)?.liked});
+    likes.set(id,state);notice.textContent='';
+   }catch{notice.textContent='Could not confirm your like. Please try again.'}
+   finally{likeVersion++;pendingLikes.delete(id);if(alive){syncHearts();refreshLikes()}}
+  };
+  return heart;
+ }
+ function refreshCanvas(){refresh();refreshLikes()}
+ const poll=setInterval(refreshCanvas,15000);refreshCanvas();
  let attempt;
  invite.onclick=e=>{if(!dragged||!e.detail){stop();composer.showModal()}};
  cancel.onclick=()=>composer.close();composer.oncancel=e=>{if(send.disabled)e.preventDefault()};
@@ -287,21 +343,23 @@ function setupWall(key){
   stop();button.focus({preventScroll:true});
   dialog.querySelector('h2').textContent=post.label;
   dialog.querySelector('.copy').innerHTML=photo(post.image)+'<p></p>';dialog.querySelector('.copy p').textContent=post.text;
-  dialog.showModal();
+  dialog.querySelector('.copy').append(makeHeart(post));dialog.showModal();
  }
  function card(layer,col){
   const i=slots[mod(index+layer*5+col,slots.length)];
   const slot=layer+col*2;
   const record=shared.length&&mod(slot,4)===1?shared[mod(Math.floor(slot/4),shared.length)]:null;
   const post=record?{label:'Community note',publicId:record.id,image:null,text:record.message}:posts[i];
-  const button=document.createElement('button');
+  const button=document.createElement('div');
+  const open=document.createElement('button');open.className='post-open';
   button.className='floatpost'+(post.image===null?'':' withphoto');
   button.style.setProperty('--tone',paper[i%6]);
   button.style.setProperty('--tape',tapes[i%6]);
-  button.innerHTML=photo(post.image)+'<small>'+post.label+'</small>'+lorem;
-  if(record)button.lastChild.textContent=record.message.slice(0,76)+(record.message.length>76?'…':'');
-  button.setAttribute('aria-label','Read '+post.label+(record?' '+record.message.slice(0,32):''));
-  button.onclick=e=>{if(!dragged||!e.detail)read(post,button)};
+  open.innerHTML=photo(post.image)+'<small>'+post.label+'</small>'+lorem;
+  if(record)open.lastChild.textContent=record.message.slice(0,76)+(record.message.length>76?'…':'');
+  open.setAttribute('aria-label','Read '+post.label+(record?' '+record.message.slice(0,32):''));
+  open.onclick=e=>{if(!dragged||!e.detail)read(post,open)};
+  button.append(open,makeHeart(post));
   field.append(button);
   return button;
  }
@@ -329,7 +387,8 @@ function setupWall(key){
     b.style.zIndex=String(10+layer-Math.floor(depth));
     b.style.opacity=opacity;
     b.inert=opacity<.16;
-    b.tabIndex=opacity>=.35&&Math.abs(px)<w/2&&Math.abs(py)<h/2?0:-1;
+    const tabIndex=opacity>=.35&&Math.abs(px)<w/2&&Math.abs(py)<h/2?0:-1;
+    for(const control of b.children)control.tabIndex=tabIndex;
    }
   }
   for(const [id,b] of nodes)if(!seen.has(id)){if(document.activeElement===b)wall.focus({preventScroll:true});b.remove();nodes.delete(id)}
