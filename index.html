@@ -155,7 +155,25 @@ small,.tag,.folio,.turnbar output,.scrap b,.print b,.pair figcaption,.reader but
  .volume .sheet .scrap p{font-size:16px;line-height:1.18}
  .turnbar button{font-size:13px;padding-inline:9px}
 }
-</style></head><body><header><a href="#scrapbook" class="logo"><span aria-hidden="true" class="face">☺</span><span>Operation <br>Appreciation</span></a><nav aria-label="Community stories"><a href="#scrapbook">Scrapbook</a><a href="#blog">Community blog</a><a href="#workers">Worker spotlight</a></nav></header><main id="main"></main><footer><b>Operation Appreciation · Singapore</b><span>Concept edition · Sample stories and AI-generated photos · Community notes are visitor submissions.</span></footer>
+
+body.locked>:is(header,main,footer),#entrance[hidden],#entrance [hidden]{display:none}
+#entrance{min-height:100svh;display:grid;place-items:center;position:relative;isolation:isolate;overflow:hidden;padding:32px 20px;background:linear-gradient(120deg,#fff3de,#ffd8bd)}
+#entrance::before,#entrance::after{content:"";position:absolute;z-index:-1;width:clamp(220px,48vw,680px);height:clamp(210px,36vw,500px);border-radius:38% 64% 33% 66% / 45% 42% 62% 55%;transform:rotate(-23deg);left:-14%;top:-14%;background:linear-gradient(130deg,#ffc294,#f397bc 67%,#e6b3f2)}
+#entrance::after{inset:auto -13% -16% auto;transform:rotate(32deg);background:linear-gradient(140deg,#d9acf3,#ffaaa8 68%,#ffc68e)}
+.account-panel{width:min(100%,360px);padding:clamp(23px,5vw,38px);background:#e4eccf;border-radius:30px 25px 32px 26px;border:1px solid #839979;box-shadow:0 12px 35px #45543919}
+#choices,#account-form{display:grid;gap:14px}
+#entrance button,#sign-out{font:400 18px/1.2 var(--heading);cursor:pointer;color:var(--plum)}
+#entrance button{min-height:48px;border:1px solid #ab7a78;border-radius:30px;background:linear-gradient(110deg,#ffd1a4,#ffb79c)}
+#entrance [data-mode=login],#account-form[data-mode=login] #authenticate{background:linear-gradient(115deg,#ead2f9,#ddbaf6)}
+#entrance .account-back,#sign-out{border:0;background:transparent;text-decoration:underline;min-height:36px}
+#account-form label{display:grid;gap:5px;font:400 16px var(--heading)}
+#account-form input{width:100%;min-height:44px;padding:9px 13px;border:1px solid #95a18a;border-radius:12px;background:#fffcf3;font:400 17px var(--heading);color:var(--forest)}
+#account-status:empty{display:none}#account-status{margin:14px 0 0}
+.note-byline{display:block;text-align:right;font:400 13px/1.35 var(--heading);margin:5px 0 0;overflow-wrap:anywhere}
+#sign-out{font-size:14px;padding:6px}
+</style></head><body class="locked"><section id="entrance" aria-label="Operation Appreciation account"><div class="account-panel">
+<div id="choices"><button type="button" data-mode="signup">Sign up</button><button type="button" data-mode="login">Login</button></div>
+<form id="account-form" hidden><label id="username-label">Username<input name="username" autocomplete="username" pattern="[A-Za-z0-9_]{2,24}" title="Use 2–24 letters, numbers or underscores" maxlength="24"></label><label>Email<input name="email" type="email" required autocomplete="email"></label><label>Password<input name="password" type="password" required></label><button id="authenticate"></button><button type="button" class="account-back">Back</button></form><p role="status" id="account-status"></p></div></section><header><a href="#scrapbook" class="logo"><span aria-hidden="true" class="face">☺</span><span>Operation <br>Appreciation</span></a><nav aria-label="Community stories"><a href="#scrapbook">Scrapbook</a><a href="#blog">Community blog</a><a href="#workers">Worker spotlight</a><button type="button" id="sign-out">Sign out</button></nav></header><main id="main"></main><footer><b>Operation Appreciation · Singapore</b><span>Concept edition · Sample stories and AI-generated photos · Community notes are visitor submissions.</span></footer>
 <script>
 const groups={blog:'Community blog',workers:'Worker spotlight'};
 const entries={
@@ -283,18 +301,18 @@ function setupWall(key){
  let shared=[],anchor=null,timer,alive=true,revision=0,loading=false,reading=null;
  const invite=document.createElement('button');invite.className='floatpost invite';invite.textContent='What about you?';invite.hidden=true;field.append(invite);
  const composer=document.createElement('dialog');composer.className='reader';composer.setAttribute('aria-label','What about you?');
- composer.innerHTML='<form><h2>What about you?</h2><label for="message">Who made your journey easier?</label><textarea id="message" required maxlength="400" rows="5" autofocus></textarea><small>Your note will be visible to everyone.</small><p role="status"></p><button type="submit">Submit note</button> <button type="button">Cancel</button></form>';wall.after(composer);
+ composer.innerHTML='<form><h2>What about you?</h2><label for="message">Who made your journey easier?</label><textarea id="message" required maxlength="400" rows="5" autofocus></textarea><small>Your username will appear on your note.</small><p role="status"></p><button type="submit">Submit note</button> <button type="button">Cancel</button></form>';wall.after(composer);
  const input=composer.querySelector('textarea'),[send,cancel]=composer.querySelectorAll('button'),feedback=composer.querySelector('p');
  const notice=document.createElement('div');notice.setAttribute('role','status');notice.style.textAlign='center';wall.parentNode.append(notice);
  function repaint(){for(const b of nodes.values())b.remove();nodes.clear();draw()}
- async function request(path,options={}){return fetch(url+path,{headers,cache:'no-store',signal:AbortSignal.timeout(10000),...options})}
+ async function request(path,options={}){const session=await currentSession();if(!session)throw Error('Please log in');return fetch(url+path,{headers:{...headers,Authorization:'Bearer '+session.access_token},cache:'no-store',signal:AbortSignal.timeout(10000),...options})}
  async function refresh(){
   if(loading||document.hidden)return;
   loading=true;const version=revision;
   try{
    const data=[];
    for(let offset=0;alive;offset+=500){
-    const res=await request('?select=id,message&order=created_at.desc,id.desc&limit=500&offset='+offset);
+    const res=await request('?select=id,message,username&order=created_at.desc,id.desc&limit=500&offset='+offset);
     if(!res.ok)throw Error();
     const batch=await res.json();data.push(...batch);if(batch.length<500)break;
    }
@@ -371,10 +389,11 @@ function setupWall(key){
   try{
    const res=await request('',{method:'POST',body:JSON.stringify(record)});
    if(!res.ok&&res.status!==409)throw Error();
-   const verify=await request('?select=message&id=eq.'+record.id);
-   if(!verify.ok||(await verify.json())[0]?.message!==message)throw Error();
+   const verify=await request('?select=message,username&id=eq.'+record.id);
+   const confirmed=verify.ok?(await verify.json())[0]:null;
+   if(confirmed?.message!==message||!confirmed.username)throw Error();
    if(!alive)return;
-   revision++;shared=[record,...shared.filter(n=>n.id!==record.id)];composer.close();
+   revision++;shared=[{...record,username:confirmed.username},...shared.filter(n=>n.id!==record.id)];composer.close();
    notice.textContent='Your note is on the public canvas.';repaint();
   }catch{feedback.textContent='Could not confirm your note. Please retry.'}
   finally{send.disabled=cancel.disabled=input.disabled=false}
@@ -388,17 +407,18 @@ function setupWall(key){
   invite.style.zIndex=String(11+Math.ceil(anchor.depth)-Math.floor(depth));invite.style.opacity=alpha;
  }
 
- function read(post,button){reading=post.publicId;dialog.querySelector('small').textContent=reading?'Anonymous community note':'Community blog · Placeholder';
+ function addByline(parent,post){if(!post.username)return;const byline=document.createElement('span');byline.className='note-byline';byline.textContent='@'+post.username;parent.append(byline)}
+ function read(post,button){reading=post.publicId;dialog.querySelector('small').textContent=reading?(post.username?'Community note':'Anonymous community note'):'Community blog · Placeholder';
   stop();button.focus({preventScroll:true});
   dialog.querySelector('h2').textContent=post.label;
   dialog.querySelector('.copy').innerHTML=photo(post.image)+'<p></p>';dialog.querySelector('.copy p').textContent=post.text;
-  dialog.querySelector('.copy').append(makeHeart(post));dialog.showModal();
+  dialog.querySelector('.copy').append(makeHeart(post));addByline(dialog.querySelector('.copy'),post);dialog.showModal();
  }
  function card(layer,col){
   const i=slots[mod(index+layer*5+col,slots.length)];
   const slot=layer+col*2;
   const record=shared.length&&mod(slot,4)===1?shared[mod(Math.floor(slot/4),shared.length)]:null;
-  const post=record?{label:'Community note',publicId:record.id,image:null,text:record.message}:posts[i];
+  const post=record?{label:'Community note',publicId:record.id,username:record.username,image:null,text:record.message}:posts[i];
   const button=document.createElement('div');
   const open=document.createElement('button');open.className='post-open';
   button.className='floatpost'+(post.image===null?'':' withphoto');
@@ -409,7 +429,7 @@ function setupWall(key){
   if(record)open.lastChild.textContent=record.message.slice(0,76)+(record.message.length>76?'…':'');
   open.setAttribute('aria-label','Read '+post.label+(record?' '+record.message.slice(0,32):''));
   open.onclick=e=>{if(!dragged||!e.detail)read(post,open)};
-  button.append(open,makeHeart(post));
+  button.append(open,makeHeart(post));addByline(button,post);
   field.append(button);
   return button;
  }
@@ -438,7 +458,7 @@ function setupWall(key){
     b.style.opacity=opacity;
     b.inert=opacity<.16;
     const tabIndex=opacity>=.35&&Math.abs(px)<w/2&&Math.abs(py)<h/2?0:-1;
-    for(const control of b.children)control.tabIndex=tabIndex;
+    for(const control of b.querySelectorAll('button'))control.tabIndex=tabIndex;
    }
   }
   for(const [id,b] of nodes)if(!seen.has(id)){if(document.activeElement===b)wall.focus({preventScroll:true});b.remove();nodes.delete(id)}
@@ -517,5 +537,85 @@ function render(event){
  document.title=heading.textContent+' · Operation Appreciation';
  if(event){heading.tabIndex=-1;heading.focus({preventScroll:true});window.scrollTo(0,0)}
 }
-addEventListener('hashchange',render);render();
+
+const projectUrl='https://lljgcuocrvoukntksowk.supabase.co';
+const publicKey='sb_publishable_0HdNHV9S0LX9Yx0q9DdEBA_wWsJA6Dd';
+const sessionKey='operation-appreciation.session.v1';
+const entrance=document.querySelector('#entrance'), choices=document.querySelector('#choices');
+const accountForm=document.querySelector('#account-form'), statusLine=document.querySelector('#account-status');
+let member=null;
+const readSession=()=>JSON.parse(localStorage.getItem(sessionKey)||'null');
+async function authRequest(path,body,token){
+ const response=await fetch(projectUrl+'/auth/v1/'+path,{
+  method:body===undefined?'GET':'POST',headers:{apikey:publicKey,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},
+  ...(body===undefined?{}:{body:JSON.stringify(body)}),cache:'no-store',signal:AbortSignal.timeout(15000)
+ });
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok){const error=new Error(result.msg||result.message||result.error_description||'Account request failed. Please try again.');error.status=response.status;throw error}
+ return result;
+}
+function saveSession(result){
+ const session={access_token:result.access_token,refresh_token:result.refresh_token,expires_at:result.expires_at||Math.floor(Date.now()/1000)+result.expires_in};
+ localStorage.setItem(sessionKey,JSON.stringify(session));return session;
+}
+async function currentSession(){
+ const renew=async()=>{
+  const saved=readSession();if(!saved)return null;
+  if(saved.expires_at>Date.now()/1000+45)return saved;
+  try{return saveSession(await authRequest('token?grant_type=refresh_token',{refresh_token:saved.refresh_token}))}
+  catch(error){if([400,401,403].includes(error.status)){localStorage.removeItem(sessionKey);lockSite()}throw error}
+ };
+ return navigator.locks?navigator.locks.request(sessionKey,renew):renew();
+}
+function lockSite(){
+ releaseWall();member=null;document.querySelector('main').replaceChildren();
+ document.body.classList.add('locked');entrance.hidden=false;accountForm.reset();choices.hidden=false;accountForm.hidden=true;
+ document.title='Operation Appreciation · Account';
+}
+function enter(user){
+ member=user;accountForm.reset();document.body.classList.remove('locked');entrance.hidden=true;statusLine.textContent='';
+ render();window.scrollTo(0,0);
+}
+function choose(mode){
+ const signup=mode==='signup';statusLine.textContent='';choices.hidden=true;accountForm.hidden=false;accountForm.dataset.mode=mode;
+ document.querySelector('#username-label').hidden=!signup;
+ accountForm.elements.username.disabled=!signup;accountForm.elements.username.required=signup;
+ accountForm.elements.password.autocomplete=signup?'new-password':'current-password';accountForm.elements.password.minLength=signup?8:1;
+ document.querySelector('#authenticate').textContent=signup?'Sign up':'Login';
+ accountForm.querySelector('input:not(:disabled)').focus();
+}
+choices.onclick=e=>{if(e.target.dataset.mode)choose(e.target.dataset.mode)};
+accountForm.querySelector('.account-back').onclick=()=>{lockSite();statusLine.textContent='';choices.querySelector('button').focus()};
+accountForm.onsubmit=async e=>{
+ e.preventDefault();const signup=accountForm.dataset.mode==='signup';
+ const email=accountForm.elements.email.value.trim(),password=accountForm.elements.password.value;
+ const username=accountForm.elements.username.value.trim();
+ const buttons=[...accountForm.querySelectorAll('button')];buttons.forEach(b=>b.disabled=true);statusLine.textContent=signup?'Creating account…':'Signing in…';
+ try{
+  const result=await authRequest(signup?'signup':'token?grant_type=password',signup?{email,password,data:{username}}:{email,password});
+  if(result.access_token){saveSession(result);enter(result.user)}
+  else{choose('login');accountForm.elements.password.value='';statusLine.textContent='Check your email to confirm your account, then log in.'}
+ }catch(error){statusLine.textContent=error.status===422&&signup?'Check your email address, username and password, then try again.':error.message.includes('Database error')?'Could not create this account. Try another username.':error.message}
+ finally{buttons.forEach(b=>b.disabled=false)}
+};
+async function restore(){
+ try{const session=await currentSession();if(!session){lockSite();return}
+ const user=await authRequest('user',undefined,session.access_token);
+ if(readSession()?.access_token===session.access_token&&member?.id!==user.id)enter(user);
+ }catch(error){lockSite();statusLine.textContent='Please log in to continue.'}
+}
+document.querySelector('#sign-out').onclick=async()=>{
+ const saved=readSession();localStorage.removeItem(sessionKey);lockSite();statusLine.textContent='';
+ if(saved)try{await authRequest('logout?scope=local',{},saved.access_token)}catch{}
+};
+addEventListener('storage',e=>{if(e.key===sessionKey)restore()});
+addEventListener('hashchange',()=>{if(member)render(true)});
+const callback=new URLSearchParams(location.hash.slice(1));
+if(callback.has('access_token')&&callback.has('refresh_token')){
+ saveSession({access_token:callback.get('access_token'),refresh_token:callback.get('refresh_token'),expires_in:Number(callback.get('expires_in')||3600)});
+ history.replaceState(null,'',location.pathname+location.search+(sessionStorage.getItem('oa.return-route')||'#scrapbook'));
+}
+if(/^#[\w-]+$/.test(location.hash))sessionStorage.setItem('oa.return-route',location.hash);
+restore();
+
 </script></body></html>
