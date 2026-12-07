@@ -171,6 +171,20 @@ body.locked>:is(header,main,footer),#entrance[hidden],#entrance [hidden]{display
 #account-status:empty{display:none}#account-status{margin:14px 0 0}
 .note-byline{display:block;text-align:right;font:400 13px/1.35 var(--heading);margin:5px 0 0;overflow-wrap:anywhere}
 #sign-out{font-size:14px;padding:6px}
+
+/* Bring the floating canvas closer to the two blog header rows. */
+body:has(.wallhead) > header { padding-block: 6px; }
+.wallhead { padding-block: 5px 9px; }
+.wallhead small { display: block; }
+.wallhead h1 { margin: 2px 0 0; font-size: clamp(32px, 3vw, 46px); }
+@media (max-width: 740px) {
+  body:has(.wallhead) > header { gap: 5px 12px; }
+  body:has(.wallhead) nav :is(a, button), .wallhead .back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
 </style></head><body class="locked"><section id="entrance" aria-label="Operation Appreciation account"><div class="account-panel">
 <div id="choices"><button type="button" data-mode="signup">Sign up</button><button type="button" data-mode="login">Login</button></div>
 <form id="account-form" hidden><label id="username-label">Username<input name="username" autocomplete="username" pattern="[A-Za-z0-9_]{2,24}" title="Use 2–24 letters, numbers or underscores" maxlength="24"></label><label>Email<input name="email" type="email" required autocomplete="email"></label><label>Password<input name="password" type="password" required></label><button id="authenticate"></button><button type="button" class="account-back">Back</button></form><p role="status" id="account-status"></p></div></section><header><a href="#scrapbook" class="logo"><span aria-hidden="true" class="face">☺</span><span>Operation <br>Appreciation</span></a><nav aria-label="Community stories"><a href="#scrapbook">Scrapbook</a><a href="#blog">Community blog</a><a href="#workers">Worker spotlight</a><button type="button" id="sign-out">Sign out</button></nav></header><main id="main"></main><footer><b>Operation Appreciation · Singapore</b><span>Concept edition · Sample stories and AI-generated photos · Community notes are visitor submissions.</span></footer>
