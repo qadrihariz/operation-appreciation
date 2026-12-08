@@ -22,7 +22,8 @@ const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(34,1,.1,20),ban
 camera.position.set(0,.70,2.55);camera.lookAt(0,.10,0);scene.add(band);
 const waterfallAngle=(1020/1499*2-1)*Math.PI;
 const front=waterfallAngle-Math.PI/2;
-const rewardAngle=(1125/1499*2-1)*Math.PI,reward={value:0},lockSprites=[];\nconst rewardIndex=Math.round((rewardAngle-waterfallAngle)/(Math.PI*2/18));
+const rewardAngle=(1125/1499*2-1)*Math.PI,reward={value:0},lockSprites=[];
+const rewardIndex=Math.round((rewardAngle-waterfallAngle)/(Math.PI*2/18));
 const tell=slot=>parent.postMessage({type:'charm-detail',slot},location.origin);
 document.querySelector('#details').onclick=()=>tell(0);
 addEventListener('message',e=>{if(e.origin===location.origin&&e.source===parent&&e.data?.type==='charm-state'){reward.value=e.data.slots.includes(1)?1:0;lockSprites.forEach((sprite,index)=>{if(sprite.userData.charmIndex===rewardIndex)sprite.visible=!reward.value})}});
