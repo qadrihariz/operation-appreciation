@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Bracelet · Operation Appreciation</title>
+<style>
+body{margin:0;min-height:100svh;display:grid;place-items:center;background:linear-gradient(135deg,#fff5de,#ffc396);font:16px system-ui;color:#183822}
+section{width:min(86vw,570px);padding:24px;border-radius:24px;background:#fff6;border:1px solid white;box-shadow:0 12px 36px #71462b23}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}h1{margin:0;font-size:24px}
+#view{height:clamp(180px,53vw,330px);touch-action:pan-y;cursor:grab}#view:active{cursor:grabbing}canvas{display:block;width:100%;height:100%}
+p{text-align:center;margin:6px 0}nav{display:flex;justify-content:center}nav button{width:38px;height:40px;border:0;background:none;cursor:pointer;color:inherit}nav button::before{content:"";display:block;margin:auto;width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.3}nav button[aria-current=true]::before{opacity:1}
+body{display:block;min-height:0;background:transparent}section{margin:0;width:100%;padding:0;background:none;border:0;box-shadow:none}#view{height:155px}p{font:italic 16px Georgia,serif}nav button{height:32px}#details{display:block;margin:0 auto;background:none;border:0;text-decoration:underline;color:inherit;cursor:pointer;font:12px system-ui}</style>
+<section><div id="view" tabindex="0" aria-label="Bracelet. Use arrow keys to rotate."></div><p id="status" role="status">Loading bracelet…</p><nav aria-label="Bracelet positions"></nav><button id="details" type="button">Waterfall charm details</button></section>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+
+const view=document.querySelector('#view'),status=document.querySelector('#status');
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(34,1,.1,20),band=new THREE.Group();
+camera.position.set(0,.70,2.55);camera.lookAt(0,.10,0);scene.add(band);
+const waterfallAngle=(1020/1499*2-1)*Math.PI;
+const front=waterfallAngle-Math.PI/2;
+const rewardAngle=(1125/1499*2-1)*Math.PI,reward={value:0};
+const tell=slot=>parent.postMessage({type:'charm-detail',slot},location.origin);
+document.querySelector('#details').onclick=()=>tell(0);
+addEventListener('message',e=>{if(e.origin===location.origin&&e.source===parent&&e.data?.type==='charm-state')reward.value=e.data.slots.includes(1)?1:0});
+parent.postMessage({type:'bracelet-ready'},location.origin);
+let displayed=front,target=front,drag=null;
+const dots=Array.from({length:3},(_,index)=>{
+ const button=document.createElement('button');
+ button.setAttribute('aria-label','Bracelet position '+(index+1));button.onclick=()=>select(index);document.querySelector('nav').append(button);
+ return button;
+});
+function highlight(index){dots.forEach((dot,i)=>dot.setAttribute('aria-current',String(i===index)))}
+function select(index){target=front+index*Math.PI*2/3;highlight(index)}
+function updateDot(){highlight(((Math.round((target-front)/(Math.PI*2/3))%3)+3)%3)}
+select(0);
+try{
+ const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));view.append(renderer.domElement);
+ const pmrem=new THREE.PMREMGenerator(renderer),room=new RoomEnvironment();
+ scene.environment=pmrem.fromScene(room).texture;room.dispose();pmrem.dispose();
+ const gltf=await new GLTFLoader().loadAsync('./bracelet.glb');
+ gltf.scene.traverse(mesh=>{
+  if(!mesh.isMesh)return;
+  mesh.material.onBeforeCompile=shader=>{
+   shader.uniforms.showReward=reward;shader.uniforms.rewardAngle={value:rewardAngle};shader.uniforms.waterfallAngle={value:waterfallAngle};
+   shader.vertexShader='varying vec3 linkPosition;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nlinkPosition=position;');
+   shader.fragmentShader='varying vec3 linkPosition;\nuniform float waterfallAngle,rewardAngle,showReward;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+    #include <map_fragment>
+    float linkAngle=atan(linkPosition.z,linkPosition.x);
+    float delta=abs(atan(sin(linkAngle-waterfallAngle),cos(linkAngle-waterfallAngle)));
+    float radius=length(linkPosition.xz);
+    if(linkPosition.y>.043 && linkPosition.y<.182 && radius>.53 && delta>.197 && (showReward<.5 || abs(atan(sin(linkAngle-rewardAngle),cos(linkAngle-rewardAngle)))>.196)){
+      diffuseColor.rgb=vec3(.067,.062,.06);
+    }
+   `);
+  };
+ });
+ band.add(gltf.scene);
+ new ResizeObserver(()=>{
+  camera.aspect=view.clientWidth/view.clientHeight;camera.zoom=Math.min(2.6,camera.aspect*1.03);camera.updateProjectionMatrix();renderer.setSize(view.clientWidth,view.clientHeight,false);renderer.render(scene,camera);
+ }).observe(view);
+ let lastAngle=Infinity,lastReward=-1,lastWidth=-1;renderer.setAnimationLoop(()=>{if(Math.abs(target-displayed)<.0001 && lastAngle===target && lastReward===reward.value && lastWidth===view.clientWidth)return;displayed+=(target-displayed)*(matchMedia('(prefers-reduced-motion: reduce)').matches?1:.2);if(Math.abs(target-displayed)<.0001)displayed=target;lastAngle=displayed;lastReward=reward.value;lastWidth=view.clientWidth;band.rotation.y=displayed;renderer.render(scene,camera)});
+ status.textContent='Swipe to turn the bracelet';
+ view.onpointerdown=e=>{if(e.button!==0)return;drag={x:e.clientX,angle:target};view.setPointerCapture(e.pointerId)};
+ view.onpointermove=e=>{if(drag){target=drag.angle+(e.clientX-drag.x)*.017;updateDot()}};
+ view.onpointerup=e=>{
+ if(drag&&Math.abs(e.clientX-drag.x)<6){
+ const bounds=view.getBoundingClientRect(),ray=new THREE.Raycaster();
+ ray.setFromCamera(new THREE.Vector2(2*(e.clientX-bounds.left)/bounds.width-1,1-2*(e.clientY-bounds.top)/bounds.height),camera);
+ const hit=ray.intersectObject(band,true)[0];
+ if(hit){const p=hit.object.worldToLocal(hit.point),angle=Math.atan2(p.z,p.x);
+ const distance=a=>Math.abs(Math.atan2(Math.sin(angle-a),Math.cos(angle-a)));
+ if(distance(waterfallAngle)<.197)tell(0);else if(reward.value&&distance(rewardAngle)<.196)tell(1)}
+ }drag=null};view.onpointercancel=()=>drag=null;
+ view.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();target+=(e.key==='ArrowRight'?1:-1)*Math.PI*2/3;updateDot()}};
+}catch(error){status.textContent='The bracelet could not load.';console.error(error)}
+</script>
+</html>
+
+
