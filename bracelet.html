@@ -22,10 +22,10 @@ const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(34,1,.1,20),ban
 camera.position.set(0,.70,2.55);camera.lookAt(0,.10,0);scene.add(band);
 const waterfallAngle=(1020/1499*2-1)*Math.PI;
 const front=waterfallAngle-Math.PI/2;
-const rewardAngle=(1125/1499*2-1)*Math.PI,reward={value:0};
+const rewardAngle=(1125/1499*2-1)*Math.PI,reward={value:0},lockSprites=[];\nconst rewardIndex=Math.round((rewardAngle-waterfallAngle)/(Math.PI*2/18));
 const tell=slot=>parent.postMessage({type:'charm-detail',slot},location.origin);
 document.querySelector('#details').onclick=()=>tell(0);
-addEventListener('message',e=>{if(e.origin===location.origin&&e.source===parent&&e.data?.type==='charm-state')reward.value=e.data.slots.includes(1)?1:0});
+addEventListener('message',e=>{if(e.origin===location.origin&&e.source===parent&&e.data?.type==='charm-state'){reward.value=e.data.slots.includes(1)?1:0;lockSprites.forEach((sprite,index)=>{if(sprite.userData.charmIndex===rewardIndex)sprite.visible=!reward.value})}});
 parent.postMessage({type:'bracelet-ready'},location.origin);
 let displayed=front,target=front,drag=null;
 const dots=Array.from({length:3},(_,index)=>{
@@ -45,50 +45,40 @@ try{
  gltf.scene.traverse(mesh=>{
   if(!mesh.isMesh)return;
   mesh.material.onBeforeCompile=shader=>{
-   const mapSize=mesh.material.map?.image;
    shader.uniforms.showReward=reward;
    shader.uniforms.rewardAngle={value:rewardAngle};
    shader.uniforms.waterfallAngle={value:waterfallAngle};
-   shader.uniforms.mapTexelSize={value:mapSize?new THREE.Vector2(1/mapSize.width,1/mapSize.height):new THREE.Vector2(.001,.001)};
    shader.vertexShader='varying vec3 linkPosition;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nlinkPosition=position;');
-   shader.fragmentShader='varying vec3 linkPosition;\nuniform float waterfallAngle,rewardAngle,showReward;\nuniform vec2 mapTexelSize;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+   shader.fragmentShader='varying vec3 linkPosition;\nuniform float waterfallAngle,rewardAngle,showReward;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
     #include <map_fragment>
     float linkAngle=atan(linkPosition.z,linkPosition.x);
     float radius=length(linkPosition.xz);
     float waterfallDelta=abs(atan(sin(linkAngle-waterfallAngle),cos(linkAngle-waterfallAngle)));
     float rewardDelta=abs(atan(sin(linkAngle-rewardAngle),cos(linkAngle-rewardAngle)));
-    bool lockedPanel=linkPosition.y>.043 && linkPosition.y<.182 && radius>.53 && waterfallDelta>.197 && (showReward<.5 || rewardDelta>.196);
-    if(lockedPanel){
-      vec2 blurStep=mapTexelSize*12.0;
-      vec4 softColor=texture2D(map,vMapUv)*.24;
-      softColor+=texture2D(map,vMapUv+vec2(blurStep.x,0.0))*.095;
-      softColor+=texture2D(map,vMapUv-vec2(blurStep.x,0.0))*.12;
-      softColor+=texture2D(map,vMapUv+vec2(0.0,blurStep.y))*.12;
-      softColor+=texture2D(map,vMapUv-vec2(0.0,blurStep.y))*.12;
-      softColor+=texture2D(map,vMapUv+blurStep)*.07;
-      softColor+=texture2D(map,vMapUv-blurStep)*.055;
-      softColor+=texture2D(map,vMapUv+vec2(blurStep.x,-blurStep.y))*.055;
-      softColor+=texture2D(map,vMapUv+vec2(-blurStep.x,blurStep.y))*.055;
-      diffuseColor.rgb=mix(diffuseColor.rgb,softColor.rgb,.94);
-
-      float sectorStep=6.28318530718/18.0;
-      float charmAngle=waterfallAngle+round((linkAngle-waterfallAngle)/sectorStep)*sectorStep;
-      float charmDelta=atan(sin(linkAngle-charmAngle),cos(linkAngle-charmAngle));
-      float iconX=charmDelta*radius;
-      float iconY=linkPosition.y-.115;
-      vec2 bodyPoint=vec2(abs(iconX),iconY+.013);
-      vec2 bodyBox=max(abs(bodyPoint)-vec2(.019,.014),0.0);
-      float bodyDistance=length(bodyBox)+min(max(abs(bodyPoint.x)-.019,abs(bodyPoint.y)-.014),0.0)-.0035;
-      float shackleDistance=abs(length(vec2(iconX,iconY-.015))-.011)-.003;
-      if(iconY<.010)shackleDistance=1.0;
-      float icon=1.0-smoothstep(-.0015,.0015,min(bodyDistance,shackleDistance));
-      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.08,.12,.09),icon*.9);
+    if(linkPosition.y>.043 && linkPosition.y<.182 && radius>.53 && waterfallDelta>.197 && (showReward<.5 || rewardDelta>.196)){
+      diffuseColor.rgb=vec3(.055,.05,.048);
     }
    `);
-
   };
  });
  band.add(gltf.scene);
+ const lockCanvas=document.createElement('canvas');lockCanvas.width=128;lockCanvas.height=128;
+ const lockContext=lockCanvas.getContext('2d');lockContext.lineCap='round';lockContext.lineJoin='round';
+ lockContext.strokeStyle='#17211b';lockContext.lineWidth=14;lockContext.beginPath();lockContext.arc(64,50,24,Math.PI,0);lockContext.lineTo(88,68);lockContext.moveTo(40,68);lockContext.lineTo(40,50);lockContext.stroke();
+ lockContext.fillStyle='#fffaf0';lockContext.strokeStyle='#17211b';lockContext.lineWidth=7;lockContext.beginPath();lockContext.roundRect(34,62,60,49,10);lockContext.fill();lockContext.stroke();
+ lockContext.fillStyle='#17211b';lockContext.beginPath();lockContext.arc(64,81,5,0,Math.PI*2);lockContext.fill();lockContext.fillRect(61,82,6,13);
+ const lockTexture=new THREE.CanvasTexture(lockCanvas);lockTexture.colorSpace=THREE.SRGBColorSpace;
+ const lockMaterial=new THREE.SpriteMaterial({map:lockTexture,transparent:true,depthTest:true,depthWrite:false});
+ const charmStep=Math.PI*2/18;
+ for(let index=0;index<18;index++){
+  if(index===0)continue;
+  const angle=waterfallAngle+index*charmStep;
+  const sprite=new THREE.Sprite(lockMaterial);
+  sprite.position.set(Math.sin(angle)*.596,.115,Math.cos(angle)*.596);
+  sprite.scale.set(.055,.055,1);sprite.userData.charmIndex=index;
+  
+  lockSprites.push(sprite);band.add(sprite);
+ }
  new ResizeObserver(()=>{
   camera.aspect=view.clientWidth/view.clientHeight;camera.zoom=Math.min(2.6,camera.aspect*1.03);camera.updateProjectionMatrix();renderer.setSize(view.clientWidth,view.clientHeight,false);renderer.render(scene,camera);
  }).observe(view);
