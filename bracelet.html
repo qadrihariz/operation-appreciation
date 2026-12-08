@@ -59,13 +59,13 @@ try{
     float rewardDelta=abs(atan(sin(linkAngle-rewardAngle),cos(linkAngle-rewardAngle)));
     bool lockedPanel=linkPosition.y>.043 && linkPosition.y<.182 && radius>.53 && waterfallDelta>.197 && (showReward<.5 || rewardDelta>.196);
     if(lockedPanel){
-      vec2 blurStep=mapTexelSize*4.0;
-      vec4 softColor=texture2D(map,vMapUv)*.28;
-      softColor+=texture2D(map,vMapUv+vec2(blurStep.x,0.0))*.12;
+      vec2 blurStep=mapTexelSize*8.0;
+      vec4 softColor=texture2D(map,vMapUv)*.24;
+      softColor+=texture2D(map,vMapUv+vec2(blurStep.x,0.0))*.095;
       softColor+=texture2D(map,vMapUv-vec2(blurStep.x,0.0))*.12;
       softColor+=texture2D(map,vMapUv+vec2(0.0,blurStep.y))*.12;
       softColor+=texture2D(map,vMapUv-vec2(0.0,blurStep.y))*.12;
-      softColor+=texture2D(map,vMapUv+blurStep)*.055;
+      softColor+=texture2D(map,vMapUv+blurStep)*.07;
       softColor+=texture2D(map,vMapUv-blurStep)*.055;
       softColor+=texture2D(map,vMapUv+vec2(blurStep.x,-blurStep.y))*.055;
       softColor+=texture2D(map,vMapUv+vec2(-blurStep.x,blurStep.y))*.055;
@@ -75,12 +75,12 @@ try{
       float charmAngle=waterfallAngle+round((linkAngle-waterfallAngle)/sectorStep)*sectorStep;
       float charmDelta=atan(sin(linkAngle-charmAngle),cos(linkAngle-charmAngle));
       float iconX=charmDelta*radius;
-      float iconY=linkPosition.y-.112;
-      vec2 bodyPoint=vec2(abs(iconX),iconY+.012);
-      vec2 bodyBox=max(abs(bodyPoint)-vec2(.015,.012),0.0);
-      float bodyDistance=length(bodyBox)+min(max(abs(bodyPoint.x)-.015,abs(bodyPoint.y)-.012),0.0)-.003;
-      float shackleDistance=abs(length(vec2(iconX,iconY-.012))-.009)-.0025;
-      if(iconY<.008)shackleDistance=1.0;
+      float iconY=linkPosition.y-.115;
+      vec2 bodyPoint=vec2(abs(iconX),iconY+.013);
+      vec2 bodyBox=max(abs(bodyPoint)-vec2(.019,.014),0.0);
+      float bodyDistance=length(bodyBox)+min(max(abs(bodyPoint.x)-.019,abs(bodyPoint.y)-.014),0.0)-.0035;
+      float shackleDistance=abs(length(vec2(iconX,iconY-.015))-.011)-.003;
+      if(iconY<.010shackleDistance=1.0;
       float icon=1.0-smoothstep(-.0015,.0015,min(bodyDistance,shackleDistance));
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.10,.15,.12),icon*.72);
     }
