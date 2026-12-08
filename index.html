@@ -212,7 +212,33 @@ nav .route-arrow{display:grid;place-items:center;width:44px;height:44px;border-r
 nav .route-arrow:disabled{opacity:.4;cursor:default}
 @media(max-width:740px){header nav:has(.route-arrow){width:auto;flex-wrap:nowrap}header:has(.route-arrow){justify-content:space-between}}
 @media(prefers-reduced-motion:reduce){.folder-card .card-face{transition:none}.folder-card:is(:hover,:focus-visible,.lifting) .card-face{transform:none}}
-</style></head><body class="locked"><section id="entrance" aria-label="Operation Appreciation account"><div class="account-panel">
+
+/* One stationary wash behind all four screens. */
+body { isolation:isolate; background:#fff1dd; }
+.campaign-background {
+ position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none;
+ background:
+  radial-gradient(ellipse at 48% 42%, #fff7e9e0 0%, #fff5e880 28%, transparent 62%),
+  radial-gradient(ellipse at 4% 103%, #ffad65 0%, #ffc878b8 23%, transparent 56%),
+  radial-gradient(ellipse at 98% 56%, #ffd797 0%, transparent 54%),
+  radial-gradient(ellipse at 26% 0%, #ffcbb9 0%, transparent 58%), #fff0d4;
+}
+.campaign-background::before,.campaign-background::after {
+ content:""; position:absolute; pointer-events:none;
+}
+.campaign-background::before {
+ width:clamp(65px,10vw,150px); aspect-ratio:1; right:2.5%; top:24%;
+ background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%239e663c' d='M50 2Q53 46 98 50Q54 54 50 98Q46 54 2 50Q46 46 50 2Z'/%3E%3C/svg%3E");
+ opacity:.14; filter:blur(3px); transform:rotate(9deg);
+}
+.campaign-background::after {
+ width:clamp(120px,22vw,300px); aspect-ratio:1.25; left:-9%; bottom:8%;
+ border-radius:65% 35% 52% 48%; background:#cb8054; opacity:.08; filter:blur(17px);
+}
+#entrance,.wall,.portraits,.portraits article,.gallery-head,.gallery-foot { background:transparent; }
+#entrance::before,#entrance::after { content:none; }
+footer { background:#fff5e6dc; }
+</style></head><body class="locked"><div class="campaign-background" aria-hidden="true"></div><section id="entrance" aria-label="Operation Appreciation account"><div class="account-panel">
 <div id="choices"><button type="button" data-mode="signup">Sign up</button><button type="button" data-mode="login">Login</button></div>
 <form id="account-form" hidden><label id="username-label">Username<input name="username" autocomplete="username" pattern="[A-Za-z0-9_]{2,24}" title="Use 2–24 letters, numbers or underscores" maxlength="24"></label><label>Email<input name="email" type="email" required autocomplete="email"></label><label>Password<input name="password" type="password" required></label><button id="authenticate"></button><button type="button" class="account-back">Back</button></form><p role="status" id="account-status"></p></div></section><header><a href="#stories" class="logo"><span aria-hidden="true" class="face">☺</span><span>Operation <br>Appreciation</span></a><nav aria-label="Page navigation"><button type="button" class="route-arrow" id="route-back" aria-label="Back" title="Back">←</button><button type="button" class="route-arrow" id="route-forward" aria-label="Forward" title="Forward">→</button><button type="button" id="sign-out">Sign out</button></nav></header><main id="main"></main><footer><b>Operation Appreciation · Singapore</b><span>Concept edition · Sample stories and AI-generated photos · Community notes are visitor submissions.</span></footer>
 <script>
