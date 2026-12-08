@@ -102,7 +102,7 @@
   function draw(){
     const c=ctx,W=width,H=height;if(!W||!H)return;
     c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);projected.length=0;
-    const cx=W/2,cy=H*.43,rx=W*.355,ry=H*.245,baseW=Math.max(25,W*.115),baseH=H*.405;
+    const cx=W/2,cy=H*.43,rx=W*.355,ry=H*.245,baseW=Math.max(25,W*.13),baseH=H*.405;
     // The inner opening and its polished rim remain visible behind the links.
     c.save();c.beginPath();c.ellipse(cx,cy+H*.005,rx*.69,ry*.54,0,Math.PI,Math.PI*2);c.strokeStyle='rgba(65,70,66,.56)';c.lineWidth=Math.max(2,H*.025);c.stroke();
     c.beginPath();c.ellipse(cx,cy+H*.005,rx*.64,ry*.47,0,Math.PI,Math.PI*2);c.strokeStyle='rgba(255,255,255,.92)';c.lineWidth=Math.max(1,H*.014);c.stroke();c.restore();
