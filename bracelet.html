@@ -59,7 +59,7 @@ try{
     float rewardDelta=abs(atan(sin(linkAngle-rewardAngle),cos(linkAngle-rewardAngle)));
     bool lockedPanel=linkPosition.y>.043 && linkPosition.y<.182 && radius>.53 && waterfallDelta>.197 && (showReward<.5 || rewardDelta>.196);
     if(lockedPanel){
-      vec2 blurStep=mapTexelSize*8.0;
+      vec2 blurStep=mapTexelSize*12.0;
       vec4 softColor=texture2D(map,vMapUv)*.24;
       softColor+=texture2D(map,vMapUv+vec2(blurStep.x,0.0))*.095;
       softColor+=texture2D(map,vMapUv-vec2(blurStep.x,0.0))*.12;
@@ -69,7 +69,7 @@ try{
       softColor+=texture2D(map,vMapUv-blurStep)*.055;
       softColor+=texture2D(map,vMapUv+vec2(blurStep.x,-blurStep.y))*.055;
       softColor+=texture2D(map,vMapUv+vec2(-blurStep.x,blurStep.y))*.055;
-      diffuseColor.rgb=mix(diffuseColor.rgb,softColor.rgb,.82);
+      diffuseColor.rgb=mix(diffuseColor.rgb,softColor.rgb,.94);
 
       float sectorStep=6.28318530718/18.0;
       float charmAngle=waterfallAngle+round((linkAngle-waterfallAngle)/sectorStep)*sectorStep;
@@ -80,9 +80,9 @@ try{
       vec2 bodyBox=max(abs(bodyPoint)-vec2(.019,.014),0.0);
       float bodyDistance=length(bodyBox)+min(max(abs(bodyPoint.x)-.019,abs(bodyPoint.y)-.014),0.0)-.0035;
       float shackleDistance=abs(length(vec2(iconX,iconY-.015))-.011)-.003;
-      if(iconY<.010shackleDistance=1.0;
+      if(iconY<.010)shackleDistance=1.0;
       float icon=1.0-smoothstep(-.0015,.0015,min(bodyDistance,shackleDistance));
-      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.10,.15,.12),icon*.72);
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.08,.12,.09),icon*.9);
     }
    `);
 
