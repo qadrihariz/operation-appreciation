@@ -2,103 +2,148 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>My Bracelet · Operation Appreciation</title>
+<meta name="color-scheme" content="light">
+<title>My Bracelet � Operation Appreciation</title>
 <style>
-body{margin:0;min-height:100svh;display:grid;place-items:center;background:linear-gradient(135deg,#fff5de,#ffc396);font:16px system-ui;color:#183822}
-section{width:min(86vw,570px);padding:24px;border-radius:24px;background:#fff6;border:1px solid white;box-shadow:0 12px 36px #71462b23}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px}h1{margin:0;font-size:24px}
-#view{height:clamp(180px,53vw,330px);touch-action:pan-y;cursor:grab}#view:active{cursor:grabbing}canvas{display:block;width:100%;height:100%}
-p{text-align:center;margin:6px 0}nav{display:flex;justify-content:center}nav button{width:38px;height:40px;border:0;background:none;cursor:pointer;color:inherit}nav button::before{content:"";display:block;margin:auto;width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.3}nav button[aria-current=true]::before{opacity:1}
-body{display:block;min-height:0;background:transparent}section{margin:0;width:100%;padding:0;background:none;border:0;box-shadow:none}#view{height:155px}p{font:italic 16px Georgia,serif}nav button{height:32px}#details{display:block;margin:0 auto;background:none;border:0;text-decoration:underline;color:inherit;cursor:pointer;font:12px system-ui}</style>
-<section><div id="view" tabindex="0" aria-label="Bracelet. Use arrow keys to rotate."></div><p id="status" role="status">Loading bracelet…</p><nav aria-label="Bracelet positions"></nav><button id="details" type="button">Waterfall charm details</button></section>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<script type="module">
-import * as THREE from 'three';
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-
-const view=document.querySelector('#view'),status=document.querySelector('#status');
-const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(34,1,.1,20),band=new THREE.Group();
-camera.position.set(0,.70,2.55);camera.lookAt(0,.10,0);scene.add(band);
-const waterfallAngle=(1020/1499*2-1)*Math.PI;
-const front=waterfallAngle-Math.PI/2;
-const rewardAngle=(1125/1499*2-1)*Math.PI,reward={value:0},lockSprites=[];
-const rewardIndex=Math.round((rewardAngle-waterfallAngle)/(Math.PI*2/18));
-const tell=slot=>parent.postMessage({type:'charm-detail',slot},location.origin);
-document.querySelector('#details').onclick=()=>tell(0);
-addEventListener('message',e=>{if(e.origin===location.origin&&e.source===parent&&e.data?.type==='charm-state'){reward.value=e.data.slots.includes(1)?1:0;lockSprites.forEach((sprite,index)=>{if(sprite.userData.charmIndex===rewardIndex)sprite.visible=!reward.value})}});
-parent.postMessage({type:'bracelet-ready'},location.origin);
-let displayed=front,target=front,drag=null;
-const dots=Array.from({length:3},(_,index)=>{
- const button=document.createElement('button');
- button.setAttribute('aria-label','Bracelet position '+(index+1));button.onclick=()=>select(index);document.querySelector('nav').append(button);
- return button;
-});
-function highlight(index){dots.forEach((dot,i)=>dot.setAttribute('aria-current',String(i===index)))}
-function select(index){target=front+index*Math.PI*2/3;highlight(index)}
-function updateDot(){highlight(((Math.round((target-front)/(Math.PI*2/3))%3)+3)%3)}
-select(0);
-try{
- const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));view.append(renderer.domElement);
- const pmrem=new THREE.PMREMGenerator(renderer),room=new RoomEnvironment();
- scene.environment=pmrem.fromScene(room).texture;room.dispose();pmrem.dispose();
- const gltf=await new GLTFLoader().loadAsync('./bracelet.glb');
- gltf.scene.traverse(mesh=>{
-  if(!mesh.isMesh)return;
-  mesh.material.onBeforeCompile=shader=>{
-   shader.uniforms.showReward=reward;
-   shader.uniforms.rewardAngle={value:rewardAngle};
-   shader.uniforms.waterfallAngle={value:waterfallAngle};
-   shader.vertexShader='varying vec3 linkPosition;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nlinkPosition=position;');
-   shader.fragmentShader='varying vec3 linkPosition;\nuniform float waterfallAngle,rewardAngle,showReward;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
-    #include <map_fragment>
-    float linkAngle=atan(linkPosition.z,linkPosition.x);
-    float radius=length(linkPosition.xz);
-    float waterfallDelta=abs(atan(sin(linkAngle-waterfallAngle),cos(linkAngle-waterfallAngle)));
-    float rewardDelta=abs(atan(sin(linkAngle-rewardAngle),cos(linkAngle-rewardAngle)));
-    if(linkPosition.y>.043 && linkPosition.y<.182 && radius>.53 && waterfallDelta>.197 && (showReward<.5 || rewardDelta>.196)){
-      diffuseColor.rgb=vec3(.055,.05,.048);
+:root{color-scheme:light}*{box-sizing:border-box}html,body{margin:0;min-height:0;background:transparent;color:#183822}body{font:16px system-ui,sans-serif}section{width:100%;margin:0;padding:0;background:none;border:0;box-shadow:none}#view{height:158px;width:100%;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;outline:none}#view:active{cursor:grabbing}#view:focus-visible{outline:2px solid #6a7a54;outline-offset:-3px;border-radius:12px}canvas{display:block;width:100%;height:100%}p{margin:0;text-align:center;font:italic 15px Georgia,serif;line-height:20px}nav{height:26px;display:flex;justify-content:center;align-items:center}nav button{width:32px;height:26px;padding:0;border:0;background:transparent;color:inherit;cursor:pointer}nav button::before{content:"";display:block;width:7px;height:7px;margin:auto;border-radius:50%;background:currentColor;opacity:.3}nav button[aria-current=true]::before{opacity:.92}#details{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+</style>
+<section aria-label="My achievement bracelet">
+  <div id="view" tabindex="0" aria-label="Illustrated charm bracelet. Drag or swipe to turn it; use the left and right arrow keys. Tap an unlocked charm for details."></div>
+  <p id="status" role="status" aria-live="polite">Swipe to turn the bracelet</p>
+  <nav aria-label="Bracelet positions"></nav>
+  <button id="details" type="button">Waterfall charm details</button>
+</section>
+<script>
+(() => {
+  'use strict';
+  const view=document.querySelector('#view'),status=document.querySelector('#status'),nav=document.querySelector('nav');
+  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{alpha:true});
+  if(!ctx){status.textContent='The bracelet could not load.';return}
+  view.append(canvas);
+  const count=18,step=Math.PI*2/count,unlocked=new Set([0]),dots=[];
+  let width=0,height=0,dpr=1,angle=0,target=0,drag=null,frame=0,lastDraw=0;
+  const projected=[];
+  const tell=slot=>parent.postMessage({type:'charm-detail',slot},location.origin);
+  parent.postMessage({type:'bracelet-ready'},location.origin);
+  addEventListener('message',event=>{
+    if(event.origin!==location.origin||event.source!==parent||event.data?.type!=='charm-state')return;
+    unlocked.clear();unlocked.add(0);
+    for(const slot of event.data.slots||[])if(Number.isInteger(slot)&&slot>=0&&slot<count)unlocked.add(slot);
+    requestRender();
+  });
+  function roundedRect(c,x,y,w,h,r){
+    r=Math.max(0,Math.min(r,w/2,h/2));c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();
+  }
+  function drawMetalLink(item){
+    const {x,y,w,h,depth,index,theta}=item,c=ctx;
+    const x0=x-w/2,y0=y-h/2,r=Math.min(7,w*.18,h*.16);
+    c.save();
+    c.globalAlpha=.78+depth*.22;
+    c.shadowColor='rgba(40,33,24,.33)';c.shadowBlur=depth>0.55?5:2;c.shadowOffsetY=2;
+    const metal=c.createLinearGradient(x0,y0,x0+w,y0+h);
+    metal.addColorStop(0,'#747875');metal.addColorStop(.12,'#f7f6ef');metal.addColorStop(.29,'#a7aaa6');metal.addColorStop(.48,'#f4f3ec');metal.addColorStop(.73,'#8b8e8a');metal.addColorStop(.9,'#f1f0e9');metal.addColorStop(1,'#656966');
+    roundedRect(c,x0,y0,w,h,r);c.fillStyle=metal;c.fill();c.shadowColor='transparent';
+    c.lineWidth=Math.max(1.1,w*.025);c.strokeStyle='#545955';c.stroke();
+    const inset=Math.max(2,w*.075),px=x0+inset,py=y0+h*.13,pw=Math.max(3,w-inset*2),ph=h*.69,pr=Math.min(4,pw*.12);
+    const faceForward=Math.cos(theta)>.045;
+    if(faceForward){
+      roundedRect(c,px,py,pw,ph,pr);
+      if(unlocked.has(index)){
+        c.save();c.clip();drawCharmArt(index,px,py,pw,ph);
+        const gloss=c.createLinearGradient(px,py,px,py+ph);gloss.addColorStop(0,'rgba(255,255,255,.34)');gloss.addColorStop(.42,'rgba(255,255,255,0)');gloss.addColorStop(1,'rgba(18,42,37,.18)');c.fillStyle=gloss;c.fillRect(px,py,pw,ph);c.restore();
+      }else{
+        const dark=c.createLinearGradient(px,py,px+pw,py+ph);dark.addColorStop(0,'#090d0c');dark.addColorStop(.44,'#171c1b');dark.addColorStop(.72,'#090b0a');dark.addColorStop(1,'#252927');
+        c.fillStyle=dark;c.fill();
+        c.save();c.strokeStyle='rgba(255,255,255,.92)';c.fillStyle='rgba(255,255,255,.96)';c.lineWidth=Math.max(1.2,Math.min(2.1,pw*.045));c.lineCap='round';c.lineJoin='round';
+        const size=Math.min(pw*.30,ph*.38),cx=x,cy=py+ph*.52,bodyW=size*.78,bodyH=size*.58,bodyY=cy-size*.14;
+        c.beginPath();c.arc(cx,bodyY+size*.06,size*.28,Math.PI,0);c.lineTo(cx+size*.28,bodyY+size*.24);c.stroke();
+        roundedRect(c,cx-bodyW/2,bodyY+size*.18,bodyW,bodyH,Math.max(1,size*.08));c.fill();
+        c.fillStyle='#151a18';c.beginPath();c.arc(cx,bodyY+size*.39,Math.max(.8,size*.045),0,Math.PI*2);c.fill();c.restore();
+      }
+      c.lineWidth=Math.max(.8,w*.014);c.strokeStyle='rgba(255,255,255,.84)';roundedRect(c,px,py,pw,ph,pr);c.stroke();
+    }else{
+      const back=c.createLinearGradient(x0,py,x0+w,py+ph);back.addColorStop(0,'#737873');back.addColorStop(.2,'#ecebe4');back.addColorStop(.5,'#969994');back.addColorStop(.77,'#f6f4ec');back.addColorStop(1,'#686d68');
+      roundedRect(c,px,py,pw,ph,pr);c.fillStyle=back;c.fill();c.lineWidth=Math.max(.8,w*.014);c.strokeStyle='rgba(255,255,255,.8)';c.stroke();
+      c.beginPath();c.moveTo(px+pw*.16,py+ph*.2);c.lineTo(px+pw*.84,py+ph*.2);c.strokeStyle='rgba(53,59,54,.38)';c.lineWidth=.8;c.stroke();
     }
-   `);
-  };
- });
- band.add(gltf.scene);
- const lockCanvas=document.createElement('canvas');lockCanvas.width=128;lockCanvas.height=128;
- const lockContext=lockCanvas.getContext('2d');lockContext.lineCap='round';lockContext.lineJoin='round';
- lockContext.strokeStyle='#17211b';lockContext.lineWidth=14;lockContext.beginPath();lockContext.arc(64,50,24,Math.PI,0);lockContext.lineTo(88,68);lockContext.moveTo(40,68);lockContext.lineTo(40,50);lockContext.stroke();
- lockContext.fillStyle='#fffaf0';lockContext.strokeStyle='#17211b';lockContext.lineWidth=7;lockContext.beginPath();lockContext.roundRect(34,62,60,49,10);lockContext.fill();lockContext.stroke();
- lockContext.fillStyle='#17211b';lockContext.beginPath();lockContext.arc(64,81,5,0,Math.PI*2);lockContext.fill();lockContext.fillRect(61,82,6,13);
- const lockTexture=new THREE.CanvasTexture(lockCanvas);lockTexture.colorSpace=THREE.SRGBColorSpace;
- const lockMaterial=new THREE.SpriteMaterial({map:lockTexture,transparent:true,depthTest:true,depthWrite:false});
- const charmStep=Math.PI*2/18;
- for(let index=0;index<18;index++){
-  if(index===0)continue;
-  const angle=waterfallAngle+index*charmStep;
-  const sprite=new THREE.Sprite(lockMaterial);
-  sprite.position.set(Math.sin(angle)*.596,.115,Math.cos(angle)*.596);
-  sprite.scale.set(.055,.055,1);sprite.userData.charmIndex=index;
-  
-  lockSprites.push(sprite);band.add(sprite);
- }
- new ResizeObserver(()=>{
-  camera.aspect=view.clientWidth/view.clientHeight;camera.zoom=Math.min(2.6,camera.aspect*1.03);camera.updateProjectionMatrix();renderer.setSize(view.clientWidth,view.clientHeight,false);renderer.render(scene,camera);
- }).observe(view);
- let lastAngle=Infinity,lastReward=-1,lastWidth=-1;renderer.setAnimationLoop(()=>{if(Math.abs(target-displayed)<.0001 && lastAngle===target && lastReward===reward.value && lastWidth===view.clientWidth)return;displayed+=(target-displayed)*(matchMedia('(prefers-reduced-motion: reduce)').matches?1:.2);if(Math.abs(target-displayed)<.0001)displayed=target;lastAngle=displayed;lastReward=reward.value;lastWidth=view.clientWidth;band.rotation.y=displayed;renderer.render(scene,camera)});
- status.textContent='Swipe to turn the bracelet';
- view.onpointerdown=e=>{if(e.button!==0)return;drag={x:e.clientX,angle:target};view.setPointerCapture(e.pointerId)};
- view.onpointermove=e=>{if(drag){target=drag.angle+(e.clientX-drag.x)*.017;updateDot()}};
- view.onpointerup=e=>{
- if(drag&&Math.abs(e.clientX-drag.x)<6){
- const bounds=view.getBoundingClientRect(),ray=new THREE.Raycaster();
- ray.setFromCamera(new THREE.Vector2(2*(e.clientX-bounds.left)/bounds.width-1,1-2*(e.clientY-bounds.top)/bounds.height),camera);
- const hit=ray.intersectObject(band,true)[0];
- if(hit){const p=hit.object.worldToLocal(hit.point),angle=Math.atan2(p.z,p.x);
- const distance=a=>Math.abs(Math.atan2(Math.sin(angle-a),Math.cos(angle-a)));
- if(distance(waterfallAngle)<.197)tell(0);else if(reward.value&&distance(rewardAngle)<.196)tell(1)}
- }drag=null};view.onpointercancel=()=>drag=null;
- view.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();target+=(e.key==='ArrowRight'?1:-1)*Math.PI*2/3;updateDot()}};
-}catch(error){status.textContent='The bracelet could not load.';console.error(error)}
+    // Raised side rails and a narrow connector seam give each panel a linked metal frame.
+    c.beginPath();c.moveTo(x0+2,y0+r);c.lineTo(x0+2,y0+h-r);c.moveTo(x0+w-2,y0+r);c.lineTo(x0+w-2,y0+h-r);c.strokeStyle='rgba(255,255,255,.76)';c.lineWidth=Math.max(.8,w*.018);c.stroke();
+    c.beginPath();c.moveTo(x0+w*.12,y0+h*.91);c.lineTo(x0+w*.88,y0+h*.91);c.strokeStyle='rgba(45,50,46,.45)';c.lineWidth=Math.max(.8,h*.018);c.stroke();
+    c.restore();
+  }
+  function drawCharmArt(index,x,y,w,h){
+    const c=ctx;
+    if(index!==0){drawUnlockedVignette(index,x,y,w,h);return}
+    const sky=c.createLinearGradient(0,y,0,y+h);sky.addColorStop(0,'#8ec8d1');sky.addColorStop(.55,'#d3e6c6');sky.addColorStop(1,'#6baf78');c.fillStyle=sky;c.fillRect(x,y,w,h);
+    // A miniature Gardens by the Bay scene: conservatories, Supertrees, foliage and the central waterfall.
+    c.fillStyle='rgba(244,247,222,.68)';c.beginPath();c.ellipse(x+w*.5,y+h*.27,w*.44,h*.23,0,Math.PI,Math.PI*2);c.lineTo(x+w*.94,y+h*.34);c.quadraticCurveTo(x+w*.5,y+h*.06,x+w*.06,y+h*.34);c.closePath();c.fill();
+    c.strokeStyle='rgba(55,119,112,.8)';c.lineWidth=Math.max(.6,w*.012);c.beginPath();c.ellipse(x+w*.5,y+h*.27,w*.39,h*.18,0,Math.PI,Math.PI*2);c.stroke();
+    c.fillStyle='#477f55';c.beginPath();c.moveTo(x,y+h*.62);c.quadraticCurveTo(x+w*.13,y+h*.38,x+w*.29,y+h*.55);c.quadraticCurveTo(x+w*.4,y+h*.4,x+w*.5,y+h*.58);c.quadraticCurveTo(x+w*.68,y+h*.37,x+w*.82,y+h*.55);c.quadraticCurveTo(x+w*.92,y+h*.42,x+w,y+h*.56);c.lineTo(x+w,y+h);c.lineTo(x,y+h);c.closePath();c.fill();
+    // Two stylised Supertrees flank the waterfall.
+    for(const [sx,top,spread] of [[.13,.25,.19],[.84,.2,.2],[.31,.39,.12],[.7,.37,.12]]){
+      const tx=x+w*sx,base=y+h*.72,treeTop=y+h*top,rad=w*spread;
+      c.strokeStyle='#755c45';c.lineWidth=Math.max(1,w*.022);c.beginPath();c.moveTo(tx,base);c.lineTo(tx,treeTop+h*.09);c.stroke();
+      c.fillStyle='#438256';c.beginPath();c.ellipse(tx,treeTop+h*.07,rad,h*.095,0,0,Math.PI*2);c.fill();
+      c.strokeStyle='rgba(230,225,183,.75)';c.lineWidth=Math.max(.45,w*.009);
+      for(let k=-2;k<=2;k++){c.beginPath();c.moveTo(tx,treeTop+h*.07);c.lineTo(tx+k*rad*.32,treeTop+h*.07-h*.07);c.stroke()}
+    }
+    c.fillStyle='#d9f4f1';c.beginPath();c.moveTo(x+w*.45,y+h*.37);c.lineTo(x+w*.55,y+h*.37);c.lineTo(x+w*.57,y+h*.72);c.quadraticCurveTo(x+w*.5,y+h*.83,x+w*.43,y+h*.72);c.closePath();c.fill();
+    c.strokeStyle='rgba(255,255,255,.88)';c.lineWidth=Math.max(.7,w*.018);c.beginPath();c.moveTo(x+w*.5,y+h*.4);c.lineTo(x+w*.5,y+h*.69);c.stroke();
+    c.fillStyle='#b5e3d7';c.beginPath();c.ellipse(x+w*.5,y+h*.78,w*.2,h*.055,0,0,Math.PI*2);c.fill();c.strokeStyle='#e8f4df';c.lineWidth=Math.max(.8,w*.02);c.stroke();
+    c.fillStyle='rgba(38,100,63,.88)';for(let i=0;i<14;i++){const fx=x+w*(i/13),fy=y+h*(.76+((i*7)%5)*.035);c.beginPath();c.ellipse(fx,fy,w*.018,h*.027,(i%2?-.55:.55),0,Math.PI*2);c.fill()}
+  }
+  function drawUnlockedVignette(index,x,y,w,h){
+    const c=ctx;const palettes=[['#b6dceb','#2687a3','#f7e4a0'],['#ffd98b','#df6e4b','#493a5d'],['#9bd1d0','#377f75','#e8d99d'],['#b6d9a5','#3c8758','#f6e7a0']];
+    const colors=palettes[(index-1)%palettes.length],g=c.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,colors[0]);g.addColorStop(1,colors[1]);c.fillStyle=g;c.fillRect(x,y,w,h);
+    c.fillStyle=colors[2];c.beginPath();c.arc(x+w*.72,y+h*.28,Math.min(w,h)*.12,0,Math.PI*2);c.fill();
+    c.fillStyle='rgba(25,66,59,.75)';c.beginPath();c.moveTo(x,y+h*.73);c.lineTo(x+w*.23,y+h*.42);c.lineTo(x+w*.4,y+h*.65);c.lineTo(x+w*.61,y+h*.35);c.lineTo(x+w*.82,y+h*.68);c.lineTo(x+w,y+h*.46);c.lineTo(x+w,y+h);c.lineTo(x,y+h);c.closePath();c.fill();
+    c.strokeStyle='rgba(255,255,245,.8)';c.lineWidth=Math.max(.7,w*.018);c.beginPath();c.moveTo(x+w*.08,y+h*.83);c.quadraticCurveTo(x+w*.5,y+h*.69,x+w*.94,y+h*.84);c.stroke();
+  }
+  function draw(){
+    const c=ctx,W=width,H=height;if(!W||!H)return;
+    c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);projected.length=0;
+    const cx=W/2,cy=H*.43,rx=W*.355,ry=H*.245,baseW=Math.max(25,W*.115),baseH=H*.405;
+    // The inner opening and its polished rim remain visible behind the links.
+    c.save();c.beginPath();c.ellipse(cx,cy+H*.005,rx*.69,ry*.54,0,Math.PI,Math.PI*2);c.strokeStyle='rgba(65,70,66,.56)';c.lineWidth=Math.max(2,H*.025);c.stroke();
+    c.beginPath();c.ellipse(cx,cy+H*.005,rx*.64,ry*.47,0,Math.PI,Math.PI*2);c.strokeStyle='rgba(255,255,255,.92)';c.lineWidth=Math.max(1,H*.014);c.stroke();c.restore();
+    const links=[];
+    for(let index=0;index<count;index++){
+      const theta=index*step+angle,cos=Math.cos(theta),depth=(cos+1)/2,scale=.82+.18*depth;
+      const x=cx+rx*Math.sin(theta),y=cy+ry*cos;
+      const w=baseW*(.21+.79*Math.pow(Math.abs(cos),.78))*scale,h=baseH*scale;
+      links.push({index,theta,x,y,w,h,depth});
+    }
+    links.sort((a,b)=>a.depth-b.depth);
+    for(const item of links){drawMetalLink(item);projected.push(item)}
+    const dotPosition=((Math.round(angle/(Math.PI*2/3))%3)+3)%3;
+    dots.forEach((dot,index)=>dot.setAttribute('aria-current',String(index===dotPosition)));
+  }
+  function requestRender(){if(!frame)frame=requestAnimationFrame(tick)}
+  function tick(time){
+    frame=0;const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,diff=target-angle;
+    if(Math.abs(diff)>.0005){angle+=diff*(reduced?1:.19);if(Math.abs(target-angle)<.0005)angle=target}
+    if(time-lastDraw>16||Math.abs(diff)>.0005){draw();lastDraw=time}
+    if(Math.abs(target-angle)>.0005)requestRender();
+  }
+  function resize(){
+    const box=view.getBoundingClientRect();if(!box.width||!box.height)return;
+    dpr=Math.min(window.devicePixelRatio||1,2);width=box.width;height=box.height;canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);draw();
+  }
+  new ResizeObserver(resize).observe(view);addEventListener('resize',resize,{passive:true});
+  for(let i=0;i<3;i++){const button=document.createElement('button');button.type='button';button.setAttribute('aria-label','Bracelet position '+(i+1));button.onclick=()=>{target=i*Math.PI*2/3;requestRender()};nav.append(button);dots.push(button)}
+  view.addEventListener('pointerdown',event=>{if(event.pointerType==='mouse'&&event.button!==0)return;drag={x:event.clientX,target};view.setPointerCapture(event.pointerId)});
+  view.addEventListener('pointermove',event=>{if(!drag)return;target=drag.target+(drag.x-event.clientX)*.012;requestRender()});
+  function release(event){
+    if(!drag)return;const moved=Math.abs(event.clientX-drag.x);drag=null;
+    if(moved<7){const rect=view.getBoundingClientRect(),px=event.clientX-rect.left,py=event.clientY-rect.top;let nearest=null,distance=Infinity;
+      for(const item of projected){if(Math.cos(item.theta)<=.045)continue;const d=Math.hypot((px-item.x)*.82,py-item.y);if(d<distance){distance=d;nearest=item}}
+      if(nearest&&distance<Math.max(nearest.w*.75,24))tell(nearest.index);
+    }
+  }
+  view.addEventListener('pointerup',release);view.addEventListener('pointercancel',event=>{drag=null});
+  view.addEventListener('keydown',event=>{if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();target+=(event.key==='ArrowRight'?1:-1)*Math.PI*2/3;requestRender()}});
+  requestAnimationFrame(resize);
+})();
 </script>
 </html>
-
 
