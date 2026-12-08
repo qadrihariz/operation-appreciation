@@ -186,32 +186,31 @@ body:has(.wallhead) > header { padding-block: 6px; }
   }
 }
 
-main:has(.folder-home){max-width:1420px;padding:clamp(22px,4vw,64px) 6vw clamp(42px,7vw,100px)}
-.folder-home{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:4vw;align-items:center}
-.folder-home h1{font-size:clamp(55px,6.7vw,100px);margin:0;line-height:.93;letter-spacing:-.055em}
-.folder-home p{font:italic 100 clamp(21px,2.2vw,31px)/1.35 var(--body);margin:20px 0;max-width:23ch}
-.folder-scene{position:relative;container-type:inline-size;width:100%;aspect-ratio:1.24;isolation:isolate}
-.folder-back,.folder-front{position:absolute;border:1.5px solid #fffdf3;border-radius:6% 6% 8% 7% / 9% 8% 13% 12%}
-.folder-back{inset:27% 1% 2% 1%;transform:rotate(-2deg);background:linear-gradient(139deg,#fffdf78f,#b9b9a345 70%,#efebe2a3);box-shadow:inset 0 0 0 2px #9282734d,2px 14px 24px -12px #624b3e60}
-.folder-front{inset:69% 0 0;z-index:5;background:linear-gradient(116deg,#fff9ec9e,#fffdf23d 39%,#fffdf18a 70%,#d4d8c996);backdrop-filter:blur(1.4px);box-shadow:inset 1px 3px 0 #ffffffe0,inset -2px -2px 0 #a8a2948c,0 7px 12px -9px #635542;transform:rotate(1deg);display:flex;align-items:end;padding:4% 5%;gap:10px}
-.folder-front::after{content:"";position:absolute;inset:8% 2% 6%;border:1px solid #fffffd80;border-top:0;border-radius:inherit;pointer-events:none}
-.folder-front a{position:relative;z-index:1;display:inline-flex;align-items:center;min-height:44px;font:400 clamp(12px,2.6cqw,18px) var(--heading);color:var(--forest);border-bottom:1px solid}
-.folder-card{position:absolute;display:block;transform:rotate(var(--tilt));border-radius:8px}
-.folder-card .card-face{height:100%;transition:transform .25s ease,box-shadow .25s ease;box-shadow:0 3px 6px #4e3d302b,0 10px 18px -11px #4e3d3050}
-.folder-photo{top:6%;width:36%;height:60%;z-index:1}
-.folder-photo .card-face{display:flex;flex-direction:column;background:#fffaf0;padding:4%;border:1px solid #e5d7c4}
-.folder-photo img{width:100%;height:0;min-height:0;flex:1;object-fit:cover;object-position:center 33%}
-.folder-photo b{font:400 clamp(13px,3.1cqw,24px) var(--heading);margin-bottom:3%;color:var(--forest)}
-.folder-note{top:44%;width:28%;height:36%;z-index:3;color:var(--plum)}
-.folder-note .card-face{padding:12% 9%;border-radius:15% 13% 12% 9%;background:var(--fill);border:1px solid #ab705b45}
-.folder-note b{display:block;font:400 clamp(11px,2.2cqw,16px) var(--heading);letter-spacing:.035em}
-.folder-note i{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:italic 100 clamp(15px,3.35cqw,26px)/1.15 var(--body);margin-top:4%}
-.folder-card:focus-visible{outline:3px solid var(--forest)}
-.folder-card:focus-visible .card-face,.folder-card.lifting .card-face{transform:translateY(-12%)}
-@media(hover:hover){.folder-card:hover .card-face{transform:translateY(-12%);box-shadow:0 13px 18px -7px #503c354f}}
+main:has(.folder-home){max-width:640px;margin:auto;padding:clamp(14px,2vw,26px) 20px 38px}
+.folder-home{display:flex;flex-direction:column;align-items:center;text-align:center}
+.folder-home h1{font-size:clamp(42px,6vw,67px);line-height:1;margin:0;letter-spacing:-.055em}
+.folder-home p{margin:8px auto 0;font:italic 100 clamp(19px,2.3vw,25px)/1.3 var(--body)}
+.folder-scene{position:relative;width:min(100%,clamp(350px,60vh,560px));aspect-ratio:960/1050;isolation:isolate;container-type:inline-size}
+.folder-glass,.folder-toggle,.folder-items{position:absolute;inset:0;width:100%;height:100%}
+.folder-glass{pointer-events:none;overflow:visible}
+.folder-front-glass{z-index:4}.sleeve-surface{pointer-events:visiblePainted;cursor:pointer}
+.folder-toggle{z-index:1;border:0;background:transparent;border-radius:12%;cursor:pointer}
+.folder-toggle:focus-visible{outline:3px solid var(--forest);outline-offset:2px}
+.folder-items{pointer-events:none;z-index:2}
+.folder-card{position:absolute;display:block;pointer-events:none;top:var(--y);left:var(--x);width:var(--w);height:var(--h);transform:translate(0,0) rotate(var(--tilt));transition:transform .48s cubic-bezier(.2,.78,.2,1);text-align:left}
+.folder-scene.open .folder-card{pointer-events:auto;transform:translate(var(--dx),var(--dy)) rotate(var(--fan))}
+.folder-card:focus-visible{outline:3px solid var(--forest);outline-offset:2px}
+.folder-card .card-face{height:100%;box-sizing:border-box;transition:transform .18s ease}
+.folder-photo{--w:36%;--h:42%;padding:1%;background:#fff9e9;border:1px solid #e2d5c1;box-shadow:-3px -3px #eee5d4,0 4px 6px #58483438}
+.folder-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 33%}
+.folder-note{--w:27%;--h:32%;z-index:1;color:#411f21;background:linear-gradient(135deg,#ffd077,#ffb365 58%,#ffa374);border:1px solid #ffe2ba;border-radius:12%;box-shadow:0 4px 7px #67452729;padding:3% 2.2%}
+.folder-note b{font:400 clamp(10px,2.7cqw,15px)/1.1 var(--heading)}
+.folder-note i{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:6%;font:italic 100 clamp(14px,4.1cqw,23px)/1.14 var(--body)}
+@media(hover:hover){.open .folder-card:hover .card-face{transform:translateY(-2%)}}
+@media(prefers-reduced-motion:reduce){.folder-card,.folder-card .card-face{transition:none}}
 nav .route-arrow{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid #71594b;background:#fff4df;color:var(--forest);font:24px/1 Arial;cursor:pointer}
 nav .route-arrow:disabled{opacity:.4;cursor:default}
-@media(max-width:740px){.folder-home{grid-template-columns:1fr;gap:12px}.folder-home h1{font-size:clamp(44px,10vw,68px)}.folder-home p{max-width:none;margin:8px 0 12px;font-size:21px}.folder-scene{max-width:520px;margin:auto}header nav:has(.route-arrow){width:auto;flex-wrap:nowrap}header:has(.route-arrow){justify-content:space-between}}
+@media(max-width:740px){header nav:has(.route-arrow){width:auto;flex-wrap:nowrap}header:has(.route-arrow){justify-content:space-between}}
 @media(prefers-reduced-motion:reduce){.folder-card .card-face{transition:none}.folder-card:is(:hover,:focus-visible,.lifting) .card-face{transform:none}}
 </style></head><body class="locked"><section id="entrance" aria-label="Operation Appreciation account"><div class="account-panel">
 <div id="choices"><button type="button" data-mode="signup">Sign up</button><button type="button" data-mode="login">Login</button></div>
@@ -235,13 +234,24 @@ const tapes=['#9568e6','#ff9146','#ec6299','#65b781','#709ae8','#e87952'];
 for(let i=0;i<6;i++){
  entries['post-'+(i+1)]=['blog','Community post '+String(i+1).padStart(2,'0'),'Placeholder post',null,lorem,'Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.'];
 }
+let folderOpen=false;
 function home(){
- const portraits=[['mei','Mei',3,10,-7],['ravi','Ravi',1,54,7]];
- const photos=portraits.map(([key,name,image,left,tilt])=>
-  '<a class="folder-card folder-photo" href="#'+key+'" aria-label="Worker spotlight: Meet '+name+'" style="left:'+left+'%;--tilt:'+tilt+'deg"><div class="card-face"><b>'+name+'</b>'+photo(image)+'</div></a>').join('');
- const notes=[['post-1',5,-8,'var(--pink)'],['post-2',36,1,'var(--coral)'],['post-3',67,8,'var(--sunset)']].map(([id,left,tilt,fill],i)=>
-  '<a class="folder-card folder-note" href="#'+id+'" aria-label="Community blog: Open post '+(i+1)+'" style="left:'+left+'%;--tilt:'+tilt+'deg;--fill:'+fill+'"><div class="card-face"><b>Post 0'+(i+1)+'</b><i>'+lorem+'</i></div></a>').join('');
- return '<section class="folder-home"><div><h1>Community stories.</h1><p>Little moments of kindness on Singapore’s buses and trains.</p></div><div class="folder-scene"><div class="folder-back" aria-hidden="true"></div>'+photos+notes+'<div class="folder-front"><a href="#blog">Community blog</a><a href="#workers">Worker spotlight</a></div></div></section>';
+ const portraits=[['mei','Mei',3,19,12,-12,-19,-25,-14],['ravi','Ravi',1,50,16,11,12,-28,12]];
+ const placement=(x,y,tilt,dx,dy,fan)=>'--x:'+x+'%;--y:'+y+'%;--tilt:'+tilt+'deg;--dx:'+dx+'%;--dy:'+dy+'%;--fan:'+fan+'deg';
+ const photos=portraits.map(([key,name,image,...pose])=>
+  '<a class="folder-card folder-photo" href="#'+key+'" aria-label="Worker spotlight: Meet '+name+'" style="'+placement(...pose)+'"><div class="card-face">'+photo(image)+'</div></a>').join('');
+ const notes=[[18,28,-32,-27,-35,-18],[36,35,4,1,-41,1],[54,42,-36,49,-46,19]];
+ const cards=notes.map((pose,i)=>'<a class="folder-card folder-note" href="#post-'+(i+1)+'" aria-label="Community blog: Open post '+(i+1)+'" style="'+placement(...pose)+'"><b>Post 0'+(i+1)+'</b><i>'+lorem+'</i></a>').join('');
+ const rear='<svg class="folder-glass" viewBox="0 0 960 1050" aria-hidden="true"><defs><linearGradient id="rear" x2=".8" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#a4a5a2" stop-opacity=".26"/></linearGradient><filter id="ground" x="-40%" width="180%" y="-200%" height="500%"><feGaussianBlur stdDeviation="13"/></filter></defs><ellipse cx="463" cy="914" rx="234" ry="17" transform="rotate(20 463 914)" fill="#766349" opacity=".21" filter="url(#ground)"/><path d="M226 698 L290 233 Q293 207 320 215 L816 394 Q861 407 853 461 L743 927 Q736 965 691 976 L252 784 Q216 765 226 698Z" fill="url(#rear)" stroke="#a8a49f" stroke-width="4" stroke-opacity=".55"/><path d="M817 397 Q856 410 849 460 L738 925 Q730 959 695 970" fill="none" stroke="#fff" stroke-width="5" opacity=".73"/></svg>';
+ const rim='M131 407 Q124 376 149 383 L286 414 Q302 417 314 436 L351 487 Q360 500 377 504 L618 562 Q673 574 681 613 L698 936 Q701 983 669 968 L252 790 Q219 775 211 744 Z';
+ const front='<svg class="folder-glass folder-front-glass" viewBox="0 0 960 1050" aria-hidden="true"><defs><linearGradient id="sleeve" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".46"/><stop offset=".42" stop-color="#e9e9e5" stop-opacity=".36"/><stop offset=".77" stop-color="#e1e2df" stop-opacity=".52"/><stop offset="1" stop-color="#c6c8c4" stop-opacity=".55"/></linearGradient></defs><path d="'+rim+'" transform="translate(3 5)" fill="none" stroke="#8f918b" stroke-width="7" opacity=".35"/><path d="'+rim+'" class="sleeve-surface" fill="url(#sleeve)" stroke="#d2cfc9" stroke-width="7"/><path d="'+rim+'" fill="none" stroke="#fff" stroke-width="3.5" stroke-opacity=".86"/></svg>';
+ return '<section class="folder-home"><div><h1>Community stories.</h1><p>Little moments of kindness on Singapore’s buses and trains.</p></div><div class="folder-scene">'+rear+'<button type="button" class="folder-toggle" aria-controls="folder-items"></button><div class="folder-items" id="folder-items">'+photos+cards+'</div>'+front+'</div></section>';
+}
+function mountFolder(){
+ const scene=document.querySelector('.folder-scene');if(!scene)return;
+ const toggle=scene.querySelector('.folder-toggle'),items=scene.querySelector('.folder-items');
+ function sync(){scene.classList.toggle('open',folderOpen);items.inert=!folderOpen;toggle.setAttribute('aria-expanded',String(folderOpen));toggle.setAttribute('aria-label',folderOpen?'Close folder':'Open folder');toggle.title=toggle.getAttribute('aria-label')}
+ toggle.onclick=()=>{folderOpen=!folderOpen;sync()};scene.querySelector('.sleeve-surface').onclick=()=>toggle.click();sync();
 }
 function collection(key){return '<h1>'+groups[key]+'</h1><small>Fictional sample collection</small><div class="collection">'+Object.entries(entries).filter(([,e])=>e[0]===key).map(([id,[,title,meta,n,lead]])=>'<a class="card" href="#'+id+'">'+photo(n)+'<small>'+meta+'</small><h2>'+title+'</h2><p>'+lead+'</p><b>Read story ↗</b></a>').join('')+'</div>'}
 function detail([group,title,meta,n,lead,body]){return '<article><a href="#'+group+'" class="back">Browse '+groups[group].toLowerCase()+'</a><h1>'+title+'</h1><small>'+meta+' · Fictional sample</small><p>'+photo(n)+'</p><p>'+lead+'</p><p>'+body+'</p></article>'}
@@ -516,7 +526,7 @@ function render(event){
  const entry=Object.hasOwn(entries,key)?entries[key]:null;
  const group=posts.some(p=>p.id===key)?"blog":entry?entry[0]:Object.hasOwn(groups,key)?key:'scrapbook';
  document.querySelector('main').innerHTML=group==="blog"?blogWall():entry&&group==="workers"?workerGallery(entry):entry?detail(entry):group==='scrapbook'?home():collection(group);
- updateRouteArrows();
+ mountFolder();updateRouteArrows();
  if(group==="blog")setupWall(key);
 
  const heading=document.querySelector('h1');
