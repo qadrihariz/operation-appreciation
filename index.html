@@ -185,9 +185,37 @@ body:has(.wallhead) > header { padding-block: 6px; }
     min-height: 44px;
   }
 }
+
+main:has(.folder-home){max-width:1420px;padding:clamp(22px,4vw,64px) 6vw clamp(42px,7vw,100px)}
+.folder-home{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:4vw;align-items:center}
+.folder-home h1{font-size:clamp(55px,6.7vw,100px);margin:0;line-height:.93;letter-spacing:-.055em}
+.folder-home p{font:italic 100 clamp(21px,2.2vw,31px)/1.35 var(--body);margin:20px 0;max-width:23ch}
+.folder-scene{position:relative;container-type:inline-size;width:100%;aspect-ratio:1.24;isolation:isolate}
+.folder-back,.folder-front{position:absolute;border:1.5px solid #fffdf3;border-radius:6% 6% 8% 7% / 9% 8% 13% 12%}
+.folder-back{inset:27% 1% 2% 1%;transform:rotate(-2deg);background:linear-gradient(139deg,#fffdf78f,#b9b9a345 70%,#efebe2a3);box-shadow:inset 0 0 0 2px #9282734d,2px 14px 24px -12px #624b3e60}
+.folder-front{inset:69% 0 0;z-index:5;background:linear-gradient(116deg,#fff9ec9e,#fffdf23d 39%,#fffdf18a 70%,#d4d8c996);backdrop-filter:blur(1.4px);box-shadow:inset 1px 3px 0 #ffffffe0,inset -2px -2px 0 #a8a2948c,0 7px 12px -9px #635542;transform:rotate(1deg);display:flex;align-items:end;padding:4% 5%;gap:10px}
+.folder-front::after{content:"";position:absolute;inset:8% 2% 6%;border:1px solid #fffffd80;border-top:0;border-radius:inherit;pointer-events:none}
+.folder-front a{position:relative;z-index:1;display:inline-flex;align-items:center;min-height:44px;font:400 clamp(12px,2.6cqw,18px) var(--heading);color:var(--forest);border-bottom:1px solid}
+.folder-card{position:absolute;display:block;transform:rotate(var(--tilt));border-radius:8px}
+.folder-card .card-face{height:100%;transition:transform .25s ease,box-shadow .25s ease;box-shadow:0 3px 6px #4e3d302b,0 10px 18px -11px #4e3d3050}
+.folder-photo{top:6%;width:36%;height:60%;z-index:1}
+.folder-photo .card-face{display:flex;flex-direction:column;background:#fffaf0;padding:4%;border:1px solid #e5d7c4}
+.folder-photo img{width:100%;height:0;min-height:0;flex:1;object-fit:cover;object-position:center 33%}
+.folder-photo b{font:400 clamp(13px,3.1cqw,24px) var(--heading);margin-bottom:3%;color:var(--forest)}
+.folder-note{top:44%;width:28%;height:36%;z-index:3;color:var(--plum)}
+.folder-note .card-face{padding:12% 9%;border-radius:15% 13% 12% 9%;background:var(--fill);border:1px solid #ab705b45}
+.folder-note b{display:block;font:400 clamp(11px,2.2cqw,16px) var(--heading);letter-spacing:.035em}
+.folder-note i{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:italic 100 clamp(15px,3.35cqw,26px)/1.15 var(--body);margin-top:4%}
+.folder-card:focus-visible{outline:3px solid var(--forest)}
+.folder-card:focus-visible .card-face,.folder-card.lifting .card-face{transform:translateY(-12%)}
+@media(hover:hover){.folder-card:hover .card-face{transform:translateY(-12%);box-shadow:0 13px 18px -7px #503c354f}}
+nav .route-arrow{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid #71594b;background:#fff4df;color:var(--forest);font:24px/1 Arial;cursor:pointer}
+nav .route-arrow:disabled{opacity:.4;cursor:default}
+@media(max-width:740px){.folder-home{grid-template-columns:1fr;gap:12px}.folder-home h1{font-size:clamp(44px,10vw,68px)}.folder-home p{max-width:none;margin:8px 0 12px;font-size:21px}.folder-scene{max-width:520px;margin:auto}header nav:has(.route-arrow){width:auto;flex-wrap:nowrap}header:has(.route-arrow){justify-content:space-between}}
+@media(prefers-reduced-motion:reduce){.folder-card .card-face{transition:none}.folder-card:is(:hover,:focus-visible,.lifting) .card-face{transform:none}}
 </style></head><body class="locked"><section id="entrance" aria-label="Operation Appreciation account"><div class="account-panel">
 <div id="choices"><button type="button" data-mode="signup">Sign up</button><button type="button" data-mode="login">Login</button></div>
-<form id="account-form" hidden><label id="username-label">Username<input name="username" autocomplete="username" pattern="[A-Za-z0-9_]{2,24}" title="Use 2–24 letters, numbers or underscores" maxlength="24"></label><label>Email<input name="email" type="email" required autocomplete="email"></label><label>Password<input name="password" type="password" required></label><button id="authenticate"></button><button type="button" class="account-back">Back</button></form><p role="status" id="account-status"></p></div></section><header><a href="#scrapbook" class="logo"><span aria-hidden="true" class="face">☺</span><span>Operation <br>Appreciation</span></a><nav aria-label="Community stories"><a href="#scrapbook">Scrapbook</a><a href="#blog">Community blog</a><a href="#workers">Worker spotlight</a><button type="button" id="sign-out">Sign out</button></nav></header><main id="main"></main><footer><b>Operation Appreciation · Singapore</b><span>Concept edition · Sample stories and AI-generated photos · Community notes are visitor submissions.</span></footer>
+<form id="account-form" hidden><label id="username-label">Username<input name="username" autocomplete="username" pattern="[A-Za-z0-9_]{2,24}" title="Use 2–24 letters, numbers or underscores" maxlength="24"></label><label>Email<input name="email" type="email" required autocomplete="email"></label><label>Password<input name="password" type="password" required></label><button id="authenticate"></button><button type="button" class="account-back">Back</button></form><p role="status" id="account-status"></p></div></section><header><a href="#stories" class="logo"><span aria-hidden="true" class="face">☺</span><span>Operation <br>Appreciation</span></a><nav aria-label="Page navigation"><button type="button" class="route-arrow" id="route-back" aria-label="Back" title="Back">←</button><button type="button" class="route-arrow" id="route-forward" aria-label="Forward" title="Forward">→</button><button type="button" id="sign-out">Sign out</button></nav></header><main id="main"></main><footer><b>Operation Appreciation · Singapore</b><span>Concept edition · Sample stories and AI-generated photos · Community notes are visitor submissions.</span></footer>
 <script>
 const groups={blog:'Community blog',workers:'Worker spotlight'};
 const entries={
@@ -207,72 +235,16 @@ const tapes=['#9568e6','#ff9146','#ec6299','#65b781','#709ae8','#e87952'];
 for(let i=0;i<6;i++){
  entries['post-'+(i+1)]=['blog','Community post '+String(i+1).padStart(2,'0'),'Placeholder post',null,lorem,'Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.'];
 }
-let pos=0,animation=null;
-function sheet(n){
- const worker=n>=2;
- const id=n===2?'ravi':'mei';
- const prefix=worker?'Monthly feature':'From commuters';
- const title=worker?'Worker spotlight':'Community blog';
- let inside='';
- if(worker){
-  const name=n===2?'Ravi, bus captain':'Mei, station officer';
-  const quote=n===2?'He made my first solo trip feel easy.':'She walked at Dad’s pace.';
-  inside='<div class="collage pink"><a href="#'+id+'">'+print(id,name)+'<span class="note"><span>“'+quote+'”</span><small>'+(n===2?'December':'November')+'</small></span></a></div>';
- }else{
-  inside='<div class="notes">';
-  for(let j=0;j<3;j++){
-   const i=n*3+j;
-   inside+='<a class="scrap" href="#post-'+(i+1)+'" style="--paper:'+paper[i]+';--card-ink:'+noteInk[i]+';--tape:'+tapes[i]+'"><b>Post '+String(i+1).padStart(2,'0')+'</b><p>'+lorem+(j===0?' Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.':'')+'</p></a>';
-  }
-  inside+='</div>';
- }
- return '<section class="sheet '+(n%2?'right ':'')+(worker?'worker':'')+'"><span class="tag">'+prefix+'</span><h2>'+title+'</h2>'+inside+'<div class="folio"><a class="back" href="#'+(worker?'workers':'blog')+'">'+(worker?'Meet more workers':'Read more stories')+'</a><span>0'+(n+1)+'</span></div></section>';
+function home(){
+ const portraits=[['mei','Mei',3,10,-7],['ravi','Ravi',1,54,7]];
+ const photos=portraits.map(([key,name,image,left,tilt])=>
+  '<a class="folder-card folder-photo" href="#'+key+'" aria-label="Worker spotlight: Meet '+name+'" style="left:'+left+'%;--tilt:'+tilt+'deg"><div class="card-face"><b>'+name+'</b>'+photo(image)+'</div></a>').join('');
+ const notes=[['post-1',5,-8,'var(--pink)'],['post-2',36,1,'var(--coral)'],['post-3',67,8,'var(--sunset)']].map(([id,left,tilt,fill],i)=>
+  '<a class="folder-card folder-note" href="#'+id+'" aria-label="Community blog: Open post '+(i+1)+'" style="left:'+left+'%;--tilt:'+tilt+'deg;--fill:'+fill+'"><div class="card-face"><b>Post 0'+(i+1)+'</b><i>'+lorem+'</i></div></a>').join('');
+ return '<section class="folder-home"><div><h1>Community stories.</h1><p>Little moments of kindness on Singapore’s buses and trains.</p></div><div class="folder-scene"><div class="folder-back" aria-hidden="true"></div>'+photos+notes+'<div class="folder-front"><a href="#blog">Community blog</a><a href="#workers">Worker spotlight</a></div></div></section>';
 }
-function home(){return '<div class="intro"><small>Singapore commute scrapbook</small><h1>Community <strong>stories.</strong></h1><p>Little moments of kindness on Singapore’s buses and trains.</p></div><div class="volume"><div class="spread"></div></div><div class="turnbar"><button id="prev"></button><output aria-live="polite"></output><button id="next"></button></div>'}
-function mount(){
- const spread=document.querySelector('.spread');
- if(!spread)return;
- const prev=document.querySelector('#prev'),next=document.querySelector('#next');
- let touch=null,swiped=false;
- spread.addEventListener('click',e=>{if(swiped&&e.detail){e.preventDefault();e.stopPropagation()}},true);
- function update(dir=0){
-  if(animation)return;
-  const step=2;
-  const start=Math.floor(pos/step)*step;
-  const target=start+step*dir;
-  if(target<0||target>=4)return;
-  const old=[...spread.children];
-  pos=target;
-  spread.innerHTML=sheet(pos)+sheet(pos+1);
-  prev.textContent=pos===2?'Community blog':'Previous page';
-  next.textContent=pos+step===2?'Flip to worker spotlight':'Next page';
-  prev.setAttribute('aria-disabled',pos===0);
-  next.setAttribute('aria-disabled',pos+step>=4);
-  document.querySelector('.turnbar output').textContent=((pos+1)+'–'+(pos+2))+' / 4';
-  if(!dir||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-  const flap=document.createElement('div');
-  flap.className='flap';flap.inert=true;flap.setAttribute('aria-hidden','true');
-  flap.style.left=dir>0?'50%':'0';
-  flap.style.transformOrigin=dir>0?'left center':'right center';
-  const moving=dir>0?1:0;
-  const landing=1-moving;
-  const dest=spread.children[landing];
-  flap.append(old[moving]);
-  flap.append(dest.cloneNode(true));dest.replaceWith(old[landing]);
-  spread.append(flap);spread.inert=true;
-  const turn=flap.animate([{transform:'rotateY(0deg)'},{transform:'rotateY('+(-dir*180)+'deg)'}],{duration:680,easing:'ease-in-out',fill:'forwards'});
-  animation=turn;
-  turn.onfinish=()=>{if(animation!==turn)return;old[landing].replaceWith(dest);flap.remove();spread.inert=false;animation=null;};
- }
- prev.onclick=()=>update(-1);next.onclick=()=>update(1);
- spread.onpointerdown=e=>{swiped=false;if(e.isPrimary)touch=[e.clientX,e.clientY,e.pointerId]};
- spread.onpointercancel=()=>touch=null;
- spread.onpointerup=e=>{if(!touch||touch[2]!==e.pointerId)return;const dx=e.clientX-touch[0],dy=e.clientY-touch[1];touch=null;if(Math.abs(dx)>54&&Math.abs(dx)>Math.abs(dy)*1.5){swiped=true;update(-Math.sign(dx))}};
- update();
-}
-
-function collection(key){return '<a class="back" href="#scrapbook">Back to scrapbook</a><h1>'+groups[key]+'</h1><small>Fictional sample collection</small><div class="collection">'+Object.entries(entries).filter(([,e])=>e[0]===key).map(([id,[,title,meta,n,lead]])=>'<a class="card" href="#'+id+'">'+photo(n)+'<small>'+meta+'</small><h2>'+title+'</h2><p>'+lead+'</p><b>Read story ↗</b></a>').join('')+'</div>'}
-function detail([group,title,meta,n,lead,body]){return '<article><a href="#'+group+'" class="back">Browse '+groups[group].toLowerCase()+'</a><h1>'+title+'</h1><small>'+meta+' · Fictional sample</small><p>'+photo(n)+'</p><p>'+lead+'</p><p>'+body+'</p><a class="button" href="#scrapbook">Back to scrapbook</a></article>'}
+function collection(key){return '<h1>'+groups[key]+'</h1><small>Fictional sample collection</small><div class="collection">'+Object.entries(entries).filter(([,e])=>e[0]===key).map(([id,[,title,meta,n,lead]])=>'<a class="card" href="#'+id+'">'+photo(n)+'<small>'+meta+'</small><h2>'+title+'</h2><p>'+lead+'</p><b>Read story ↗</b></a>').join('')+'</div>'}
+function detail([group,title,meta,n,lead,body]){return '<article><a href="#'+group+'" class="back">Browse '+groups[group].toLowerCase()+'</a><h1>'+title+'</h1><small>'+meta+' · Fictional sample</small><p>'+photo(n)+'</p><p>'+lead+'</p><p>'+body+'</p></article>'}
 
 function workerGallery(selected){
  const workers=Object.values(entries).filter(e=>e[0]==='workers');
@@ -285,7 +257,7 @@ function workerGallery(selected){
   const heading=i?'h2':'h1';
   return '<article class="'+(role==='Bus captain'?'bus':'rail')+'"><div class="pair"><figure>'+photo(n)+'<figcaption><span>'+month+'</span><span>Spotlight</span></figcaption></figure><div><span class="tag">'+role+'</span><'+heading+'>'+name+'</'+heading+'>'+quote+'<p>'+lead.slice(end).trim()+'</p><p>'+body+'</p><small>Fictional sample</small></div></div></article>';
  }).join('');
- return '<div class="gallery-head"><a class="back" href="#scrapbook">Back to scrapbook</a><a class="back" href="#workers">All worker spotlights</a></div><section class="portraits" aria-label="Monthly worker spotlights">'+cards+'</section><div class="gallery-foot"><a class="button" href="#scrapbook">Back to scrapbook</a></div>';
+ return '<section class="portraits" aria-label="Monthly worker spotlights">'+cards+'</section>';
 }
 
 const posts=Array.from({length:12},(_,i)=>({
@@ -296,7 +268,7 @@ const posts=Array.from({length:12},(_,i)=>({
 }));
 // Each repeating tile contains all twelve posts, interleaving prints and notes.
 const slots=[0,6,1,10,7,2,9,3,4,11,5,8];
-function blogWall(){return '<div class="wallhead"><div><small>Singapore commute scrapbook</small><h1>Community blog</h1></div><a class="back" href="#scrapbook">Back to scrapbook</a></div><section class="stage"><div class="wall" tabindex="0" role="region" aria-label="Community posts. Use up and down for depth, left and right to pan. Tab to a post and press Enter to read."><div class="field"></div></div><div class="wallbar"><span>Scroll or swipe vertically for depth · Drag sideways · Tap to read</span><div><button aria-label="Previous layer">‹</button> <button>Recentre</button> <button aria-label="Next layer">›</button></div></div></section><dialog class="reader" aria-labelledby="post-title"><small>Community blog · Placeholder</small><h2 id="post-title"></h2><div class="copy"></div><form method="dialog"><button>Back to canvas</button></form></dialog>'}
+function blogWall(){return '<div class="wallhead"><div><small>Singapore community stories</small><h1>Community blog</h1></div></div><section class="stage"><div class="wall" tabindex="0" role="region" aria-label="Community posts. Use up and down for depth, left and right to pan. Tab to a post and press Enter to read."><div class="field"></div></div><div class="wallbar"><span>Scroll or swipe vertically for depth · Drag sideways · Tap to read</span><div><button aria-label="Previous layer">‹</button> <button>Recentre</button> <button aria-label="Next layer">›</button></div></div></section><dialog class="reader" aria-labelledby="post-title"><small>Community blog · Placeholder</small><h2 id="post-title"></h2><div class="copy"></div><form method="dialog"><button>Back to canvas</button></form></dialog>'}
 let releaseWall=()=>{};
 function setupWall(key){
  const wall=document.querySelector('.wall'),field=wall.firstElementChild;
@@ -539,14 +511,14 @@ function setupWall(key){
 }
 function render(event){
  releaseWall();
- if(animation){animation.cancel();animation=null;}
+
  const key=location.hash.slice(1);
  const entry=Object.hasOwn(entries,key)?entries[key]:null;
  const group=posts.some(p=>p.id===key)?"blog":entry?entry[0]:Object.hasOwn(groups,key)?key:'scrapbook';
  document.querySelector('main').innerHTML=group==="blog"?blogWall():entry&&group==="workers"?workerGallery(entry):entry?detail(entry):group==='scrapbook'?home():collection(group);
- document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+group?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ updateRouteArrows();
  if(group==="blog")setupWall(key);
- mount();
+
  const heading=document.querySelector('h1');
  document.title=heading.textContent+' · Operation Appreciation';
  if(event){heading.tabIndex=-1;heading.focus({preventScroll:true});window.scrollTo(0,0)}
@@ -623,6 +595,38 @@ document.querySelector('#sign-out').onclick=async()=>{
  if(saved)try{await authRequest('logout?scope=local',{},saved.access_token)}catch{}
 };
 addEventListener('storage',e=>{if(e.key===sessionKey)restore()});
+
+const backArrow=document.querySelector('#route-back'),forwardArrow=document.querySelector('#route-forward');
+function updateRouteArrows(){
+ let visit=history.state?.oaVisit;
+ if(!visit || visit.hash!==location.hash){
+  visit={trail:crypto.randomUUID(),index:0,hash:location.hash};
+  history.replaceState({...history.state,oaVisit:visit},'');
+ }
+ backArrow.disabled=visit.index===0;
+ forwardArrow.disabled=visit.index>=Number(sessionStorage.getItem('oa.nav.'+visit.trail)||0);
+}
+backArrow.onclick=()=>history.back();
+forwardArrow.onclick=()=>history.forward();
+document.addEventListener('click',async event=>{
+ const link=event.target.closest('a[href^="#"]');
+ if(!member||!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+ event.preventDefault();
+ if(link.hash===location.hash)return;
+ const start=location.href;
+ if(link.matches('.folder-card') && matchMedia('(hover:none) and (prefers-reduced-motion:no-preference)').matches){
+  if(link.classList.contains('lifting'))return;
+  link.classList.add('lifting');
+  await new Promise(resolve=>setTimeout(resolve,150));
+  if(!member||location.href!==start)return;
+ }
+ const current=history.state.oaVisit;
+ const visit={trail:current.trail,index:current.index+1,hash:link.hash};
+ sessionStorage.setItem('oa.nav.'+visit.trail,String(visit.index));
+ history.pushState({oaVisit:visit},'',link.hash);
+ render(true);
+});
+
 addEventListener('hashchange',()=>{if(member)render(true)});
 const callback=new URLSearchParams(location.hash.slice(1));
 if(callback.has('access_token')&&callback.has('refresh_token')){
