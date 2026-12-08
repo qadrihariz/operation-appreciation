@@ -241,7 +241,7 @@ footer { background:#fff5e6dc; }
 .attachment{display:grid;gap:7px;margin:10px 0;font:400 15px/1.3 var(--heading)}.attachment input{max-width:100%;font:inherit}.attachment .attachment-preview{max-height:150px;object-fit:contain}.attachment button{justify-self:start}.attachment [hidden]{display:none}.reader .copy img{object-fit:contain;max-height:50svh}
 </style></head><body class="locked"><div class="campaign-background" aria-hidden="true"></div><section id="entrance" aria-label="Operation Appreciation account"><div class="account-panel">
 <div id="choices"><button type="button" data-mode="signup">Sign up</button><button type="button" data-mode="login">Login</button></div>
-<form id="account-form" hidden><label id="username-label">Username<input name="username" autocomplete="username" pattern="[A-Za-z0-9_]{2,24}" title="Use 2–24 letters, numbers or underscores" maxlength="24"></label><label>Email<input name="email" type="email" required autocomplete="email"></label><label>Password<input name="password" type="password" required></label><button id="authenticate"></button><button type="button" class="account-back">Back</button></form><p role="status" id="account-status"></p></div></section><header><a href="#stories" class="logo"><span aria-hidden="true" class="face">☺</span><span>Operation <br>Appreciation</span></a><nav aria-label="Page navigation"><button type="button" class="route-arrow" id="route-back" aria-label="Back" title="Back">←</button><button type="button" class="route-arrow" id="route-forward" aria-label="Forward" title="Forward">→</button><button type="button" id="sign-out">Sign out</button></nav></header><main id="main"></main><footer><b>Operation Appreciation · Singapore</b><span>Concept edition · Sample stories and AI-generated photos · Community notes are visitor submissions.</span></footer>
+<form id="account-form" hidden><label id="username-label">Username<input name="username" autocomplete="username" pattern="[A-Za-z0-9_]{2,24}" title="Use 2–24 letters, numbers or underscores" maxlength="24"></label><label>Email<input name="email" type="email" required autocomplete="email"></label><label>Password<input name="password" type="password" required></label><button id="authenticate"></button><button type="button" class="account-back">Back</button></form><p role="status" id="account-status"></p></div></section><header><a href="#stories" class="logo"><span aria-hidden="true" class="face">☺</span><span>Operation <br>Appreciation</span></a><nav aria-label="Page navigation"><button type="button" class="route-arrow" id="route-back" aria-label="Back" title="Back">←</button><button type="button" class="route-arrow" id="route-forward" aria-label="Forward" title="Forward">→</button><button type="button" id="sign-out">Sign out</button></nav></header><main id="main"></main><footer><b>Operation Appreciation · Singapore</b><span>Concept edition · Sample worker spotlights and AI-generated portraits · Community notes are visitor submissions.</span></footer>
 <script>
 const groups={blog:'Community blog',workers:'Worker spotlight'};
 const entries={
@@ -254,21 +254,16 @@ const paths=['story0.jpg','story1.jpg','story2.jpg','story3.jpg'];
 function photo(n){if(n===null)return '';return '<img alt="'+['Passenger seated by a bus window','Ravi, fictional bus captain','Train at an elevated station','Mei, fictional station officer'][n]+'" src="'+paths[n]+'">'}
 function print(id,label){return '<div class="print">'+photo(entries[id][3])+'<b>'+label+'</b><span class="mascot" aria-hidden="true">☺</span></div>'}
 
-const lorem='Lorem ipsum dolor sit amet, consectetur adipiscing elit.';
 const paper=['var(--pink)','var(--coral)','linear-gradient(110deg,#ffc568,#ff9270)','var(--coral)','linear-gradient(110deg,#ffd178,#ffa174)','var(--sunset)'];
 const noteInk=['var(--plum)','var(--aubergine)','var(--aubergine)','var(--aubergine)','var(--aubergine)','var(--plum)'];
-const tapes=['#9568e6','#ff9146','#ec6299','#65b781','#709ae8','#e87952'];
-for(let i=0;i<6;i++){
- entries['post-'+(i+1)]=['blog','Community post '+String(i+1).padStart(2,'0'),'Placeholder post',null,lorem,'Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.'];
-}
 let folderOpen=false;
 function home(){
  const portraits=[['mei','Mei',3,19,12,-12,-19,-25,-14],['ravi','Ravi',1,50,16,11,12,-28,12]];
  const placement=(x,y,tilt,dx,dy,fan)=>'--x:'+x+'%;--y:'+y+'%;--tilt:'+tilt+'deg;--dx:'+dx+'%;--dy:'+dy+'%;--fan:'+fan+'deg';
  const photos=portraits.map(([key,name,image,...pose])=>
   '<a class="folder-card folder-photo" href="#'+key+'" aria-label="Worker spotlight: Meet '+name+'" style="'+placement(...pose)+'"><div class="card-face">'+photo(image)+'</div></a>').join('');
- const notes=[[18,28,-32,-27,-35,-18],[36,35,4,1,-41,1],[54,42,-36,49,-46,19]];
- const cards=notes.map((pose,i)=>'<a class="folder-card folder-note" href="#post-'+(i+1)+'" aria-label="Community blog: Open post '+(i+1)+'" style="'+placement(...pose)+'"><b>Post 0'+(i+1)+'</b><i>'+lorem+'</i></a>').join('');
+ const blogPose=placement(36,35,4,1,-35,1);
+ const cards='<a class="folder-card folder-note" href="#blog" style="'+blogPose+'"><b>Community blog</b><i>Read and share notes</i></a>';
  const rear='<svg class="folder-glass" viewBox="0 0 960 1050" aria-hidden="true"><defs><linearGradient id="rear" x2=".8" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#a4a5a2" stop-opacity=".26"/></linearGradient><filter id="ground" x="-40%" width="180%" y="-200%" height="500%"><feGaussianBlur stdDeviation="13"/></filter></defs><ellipse cx="463" cy="914" rx="234" ry="17" transform="rotate(20 463 914)" fill="#766349" opacity=".21" filter="url(#ground)"/><path d="M226 698 L290 233 Q293 207 320 215 L816 394 Q861 407 853 461 L743 927 Q736 965 691 976 L252 784 Q216 765 226 698Z" fill="url(#rear)" stroke="#a8a49f" stroke-width="4" stroke-opacity=".55"/><path d="M817 397 Q856 410 849 460 L738 925 Q730 959 695 970" fill="none" stroke="#fff" stroke-width="5" opacity=".73"/></svg>';
  const rim='M131 407 Q124 376 149 383 L286 414 Q302 417 314 436 L351 487 Q360 500 377 504 L618 562 Q673 574 681 613 L698 936 Q701 983 669 968 L252 790 Q219 775 211 744 Z';
  const front='<svg class="folder-glass folder-front-glass" viewBox="0 0 960 1050" aria-hidden="true"><defs><linearGradient id="sleeve" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".46"/><stop offset=".42" stop-color="#e9e9e5" stop-opacity=".36"/><stop offset=".77" stop-color="#e1e2df" stop-opacity=".52"/><stop offset="1" stop-color="#c6c8c4" stop-opacity=".55"/></linearGradient></defs><path d="'+rim+'" transform="translate(3 5)" fill="none" stroke="#8f918b" stroke-width="7" opacity=".35"/><path d="'+rim+'" class="sleeve-surface" fill="url(#sleeve)" stroke="#d2cfc9" stroke-width="7"/><path d="'+rim+'" fill="none" stroke="#fff" stroke-width="3.5" stroke-opacity=".86"/></svg>';
@@ -297,20 +292,11 @@ function workerGallery(selected){
  return '<section class="portraits" aria-label="Monthly worker spotlights">'+cards+'</section>';
 }
 
-const posts=Array.from({length:12},(_,i)=>({
- id:i<6?'post-'+(i+1):['seat','rain','first','post-10','post-11','post-12'][i-6],
- label:'Post '+String(i+1).padStart(2,'0'),
- image:[null,null,null,null,null,null,0,2,2,0,null,null][i],
- text:lorem+' Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.'
-}));
-// Each repeating tile contains all twelve posts, interleaving prints and notes.
-const slots=[0,6,1,10,7,2,9,3,4,11,5,8];
 function blogWall(){return '<div class="wallhead"><div><small>Singapore community stories</small><h1>Community blog</h1></div></div><section class="stage"><div class="wall" tabindex="0" role="region" aria-label="Community posts. Use up and down for depth, left and right to pan. Tab to a post and press Enter to read."><div class="field"></div></div><div class="wallbar"><span>Scroll or swipe vertically for depth · Drag sideways · Tap to read</span><div><button aria-label="Previous layer">‹</button> <button>Recentre</button> <button aria-label="Next layer">›</button></div></div></section><dialog class="reader" aria-labelledby="post-title"><h2 id="post-title"></h2><div class="copy"></div><form method="dialog"><button>Back to canvas</button></form></dialog>'}
 let releaseWall=()=>{};
-function setupWall(key){
+function setupWall(){
  const wall=document.querySelector('.wall'),field=wall.firstElementChild;
  const dialog=document.querySelector('.reader');
- const index=slots.indexOf(Math.max(0,posts.findIndex(p=>p.id===key)));
  const mod=(a,b)=>(a%b+b)%b;
  const motion=matchMedia('(prefers-reduced-motion:reduce)');
  const nodes=new Map();
@@ -341,6 +327,7 @@ function setupWall(key){
    }
    if(!alive||version!==revision)return;
    if(notice.dataset.error){notice.textContent='';delete notice.dataset.error}
+   if(!data.length&&!anchor){anchor={x,depth};draw()}
    if(JSON.stringify(shared)!==JSON.stringify(data)){
     shared=data;if(dialog.open&&reading&&!data.some(n=>n.id===reading))dialog.close();repaint();
    }
@@ -490,23 +477,22 @@ function setupWall(key){
  function read(post,button){reading=post.publicId;
   stop();button.focus({preventScroll:true});
   dialog.querySelector('h2').textContent=post.label;
-  dialog.querySelector('.copy').innerHTML=photo(post.image)+'<p></p>';dialog.querySelector('.copy p').textContent=post.text;
+  dialog.querySelector('.copy').innerHTML='<p></p>';dialog.querySelector('.copy p').textContent=post.text;
   addPhoto(dialog.querySelector('.copy'),post.photoPath);
   dialog.querySelector('.copy').append(makeHeart(post));addByline(dialog.querySelector('.copy'),post);dialog.showModal();
  }
  function card(layer,col){
-  const i=slots[mod(index+layer*5+col,slots.length)];
-  const slot=layer+col*2;
-  const record=shared.length&&mod(slot,4)===1?shared[mod(Math.floor(slot/4),shared.length)]:null;
-  const post=record?{label:'Community note',publicId:record.id,username:record.username,photoPath:record.photo_path,image:null,text:record.message}:posts[i];
+  const slot=layer*5+col;
+  const record=shared[mod(slot,shared.length)];
+  const i=mod(slot,paper.length);
+  const post={label:'Community note',publicId:record.id,username:record.username,photoPath:record.photo_path,text:record.message};
   const button=document.createElement('div');
   const open=document.createElement('button');open.className='post-open';
-  button.className='floatpost'+(post.image===null&&!post.photoPath?'':' withphoto');
-  button.style.setProperty('--tone',paper[i%6]);
-  button.style.setProperty('--card-ink',noteInk[i%6]);
-  button.style.setProperty('--tape',tapes[i%6]);
-  open.innerHTML=photo(post.image)+'<small>'+post.label+'</small>'+lorem;
-  if(record)open.lastChild.textContent=record.message.slice(0,76)+(record.message.length>76?'…':'');
+  button.className='floatpost'+(post.photoPath?' withphoto':'');
+  button.style.setProperty('--tone',paper[i]);
+  button.style.setProperty('--card-ink',noteInk[i]);
+  const label=document.createElement('small');label.textContent=post.label;
+  open.append(label,document.createTextNode(record.message.slice(0,76)+(record.message.length>76?'…':'')));
   addPhoto(open,post.photoPath);
   open.setAttribute('aria-label','Read '+post.label+(record?' '+record.message.slice(0,32):''));
   open.onclick=e=>{if(!dragged||!e.detail)read(post,open)};
@@ -520,7 +506,7 @@ function setupWall(key){
   const spacing=w<550?310:405;
   const seen=new Set();
   // Project fixed world positions through the camera. Recycle layers beyond the fog.
-  for(let layer=Math.floor(depth)-4;layer<=Math.ceil(depth);layer++){
+  for(let layer=Math.floor(depth)-4;shared.length&&layer<=Math.ceil(depth);layer++){
    const distance=depth-layer;
    if(distance<=-.69||distance>=4.5)continue;
    const scale=base/(1+.77*distance);
@@ -600,7 +586,7 @@ function setupWall(key){
  const [prev,reset,next]=document.querySelectorAll('.wallbar button');
  prev.onclick=()=>{targetDepth--;schedule()};
  next.onclick=()=>{targetDepth++;schedule()};
- reset.onclick=()=>{stop();clearTimeout(timer);anchor=null;x=depth=targetX=targetDepth=0;draw()};
+ reset.onclick=()=>{stop();clearTimeout(timer);anchor=shared.length?null:{x:0,depth:0};x=depth=targetX=targetDepth=0;draw()};
  const obs=new ResizeObserver(draw);obs.observe(wall);draw();
  releaseWall=()=>{alive=false;clearPhoto();for(const entry of photoCache.values())entry.then(src=>{if(src)URL.revokeObjectURL(src)});photoCache.clear();clearInterval(poll);clearTimeout(timer);stop();obs.disconnect();if(dialog.open)dialog.close();releaseWall=()=>{}};
 }
@@ -609,10 +595,10 @@ function render(event){
 
  const key=location.hash.slice(1);
  const entry=Object.hasOwn(entries,key)?entries[key]:null;
- const group=posts.some(p=>p.id===key)?"blog":entry?entry[0]:Object.hasOwn(groups,key)?key:'scrapbook';
+ const group=/^(?:post-(?:[1-9]|1[0-2])|seat|rain|first)$/.test(key)?'blog':entry?entry[0]:Object.hasOwn(groups,key)?key:'scrapbook';
  document.querySelector('main').innerHTML=group==="blog"?blogWall():entry&&group==="workers"?workerGallery(entry):entry?detail(entry):group==='scrapbook'?home():collection(group);
  mountFolder();updateRouteArrows();
- if(group==="blog")setupWall(key);
+ if(group==="blog")setupWall();
 
  const heading=document.querySelector('h1');
  document.title=heading.textContent+' · Operation Appreciation';
