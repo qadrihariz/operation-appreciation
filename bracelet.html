@@ -5,7 +5,7 @@
 <meta name="color-scheme" content="light">
 <title>My Bracelet � Operation Appreciation</title>
 <style>
-:root{color-scheme:light}*{box-sizing:border-box}html,body{margin:0;min-height:0;background:transparent;color:#183822}body{font:16px system-ui,sans-serif}section{width:100%;margin:0;padding:0;background:none;border:0;box-shadow:none}#view{height:158px;width:100%;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;outline:none}#view:active{cursor:grabbing}#view:focus-visible{outline:2px solid #6a7a54;outline-offset:-3px;border-radius:12px}canvas{display:block;width:100%;height:100%}p{margin:0;text-align:center;font:italic 15px Georgia,serif;line-height:20px}nav{height:26px;display:flex;justify-content:center;align-items:center}nav button{width:32px;height:26px;padding:0;border:0;background:transparent;color:inherit;cursor:pointer}nav button::before{content:"";display:block;width:7px;height:7px;margin:auto;border-radius:50%;background:currentColor;opacity:.3}nav button[aria-current=true]::before{opacity:.92}#details{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:root{color-scheme:light}*{box-sizing:border-box}html,body{margin:0;min-height:0;background:transparent;color:#183822}body{font:16px system-ui,sans-serif}section{width:100%;margin:0;padding:0;background:none;border:0;box-shadow:none}#view{width:100%;height:auto;aspect-ratio:478/158;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;outline:none}#view:active{cursor:grabbing}#view:focus-visible{outline:2px solid #6a7a54;outline-offset:-3px;border-radius:12px}canvas{display:block;width:100%;height:100%}p{margin:0;text-align:center;font:italic 15px Georgia,serif;line-height:20px}nav{height:26px;display:flex;justify-content:center;align-items:center}nav button{width:32px;height:26px;padding:0;border:0;background:transparent;color:inherit;cursor:pointer}nav button::before{content:"";display:block;width:7px;height:7px;margin:auto;border-radius:50%;background:currentColor;opacity:.3}nav button[aria-current=true]::before{opacity:.92}#details{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 </style>
 <section aria-label="My achievement bracelet">
   <div id="view" tabindex="0" aria-label="Illustrated charm bracelet. Drag or swipe to turn it; use the left and right arrow keys. Tap an unlocked charm for details."></div>
@@ -21,8 +21,8 @@
   if(!ctx){status.textContent='The bracelet could not load.';return}
   view.append(canvas);
   const count=18,step=Math.PI*2/count,unlocked=new Set([0]),dots=[];
-  let width=0,height=0,dpr=1,angle=0,target=0,drag=null,frame=0,lastDraw=0;
-  const projected=[];
+  let width=0,height=0,dpr=1,scale=1,angle=0,target=0,drag=null,frame=0,lastDraw=0;
+  const projected=[],DESIGN_WIDTH=478,DESIGN_HEIGHT=158;
   const tell=slot=>parent.postMessage({type:'charm-detail',slot},location.origin);
   parent.postMessage({type:'bracelet-ready'},location.origin);
   addEventListener('message',event=>{
@@ -100,8 +100,8 @@
     c.strokeStyle='rgba(255,255,245,.8)';c.lineWidth=Math.max(.7,w*.018);c.beginPath();c.moveTo(x+w*.08,y+h*.83);c.quadraticCurveTo(x+w*.5,y+h*.69,x+w*.94,y+h*.84);c.stroke();
   }
   function draw(){
-    const c=ctx,W=width,H=height;if(!W||!H)return;
-    c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);projected.length=0;
+    const c=ctx,W=DESIGN_WIDTH,H=DESIGN_HEIGHT;if(!width||!height)return;
+    c.setTransform(dpr*scale,0,0,dpr*scale,0,0);c.clearRect(0,0,W,H);projected.length=0;
     const cx=W/2,cy=H*.43,rx=W*.355,ry=H*.245,baseW=Math.max(25,W*.13),baseH=H*.405;
     // The inner opening and its polished rim remain visible behind the links.
     c.save();c.beginPath();c.ellipse(cx,cy+H*.005,rx*.69,ry*.54,0,Math.PI,Math.PI*2);c.strokeStyle='rgba(65,70,66,.56)';c.lineWidth=Math.max(2,H*.025);c.stroke();
@@ -127,15 +127,15 @@
   }
   function resize(){
     const box=view.getBoundingClientRect();if(!box.width||!box.height)return;
-    dpr=Math.min(window.devicePixelRatio||1,2);width=box.width;height=box.height;canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);draw();
+    dpr=Math.min(window.devicePixelRatio||1,2);width=box.width;height=box.height;scale=width/DESIGN_WIDTH;canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);draw();
   }
   new ResizeObserver(resize).observe(view);addEventListener('resize',resize,{passive:true});
   for(let i=0;i<3;i++){const button=document.createElement('button');button.type='button';button.setAttribute('aria-label','Bracelet position '+(i+1));button.onclick=()=>{target=i*Math.PI*2/3;requestRender()};nav.append(button);dots.push(button)}
   view.addEventListener('pointerdown',event=>{if(event.pointerType==='mouse'&&event.button!==0)return;drag={x:event.clientX,target};view.setPointerCapture(event.pointerId)});
-  view.addEventListener('pointermove',event=>{if(!drag)return;target=drag.target+(drag.x-event.clientX)*.012;requestRender()});
+  view.addEventListener('pointermove',event=>{if(!drag)return;target=drag.target+(event.clientX-drag.x)*(.012/scale);requestRender()});
   function release(event){
     if(!drag)return;const moved=Math.abs(event.clientX-drag.x);drag=null;
-    if(moved<7){const rect=view.getBoundingClientRect(),px=event.clientX-rect.left,py=event.clientY-rect.top;let nearest=null,distance=Infinity;
+    if(moved<7){const rect=view.getBoundingClientRect(),px=(event.clientX-rect.left)/scale,py=(event.clientY-rect.top)/scale;let nearest=null,distance=Infinity;
       for(const item of projected){if(Math.cos(item.theta)<=.045)continue;const d=Math.hypot((px-item.x)*.82,py-item.y);if(d<distance){distance=d;nearest=item}}
       if(nearest&&distance<Math.max(nearest.w*.75,24))tell(nearest.index);
     }
