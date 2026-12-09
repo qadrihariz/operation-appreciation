@@ -444,6 +444,7 @@ main:has(.folder-home){
 }
 .folder-track .folder-scene.open .folder-items{z-index:5}
 .folder-track .folder-scene.open .folder-note{
+  transition:left .48s cubic-bezier(.2,.78,.2,1),top .48s cubic-bezier(.2,.78,.2,1),width .48s cubic-bezier(.2,.78,.2,1),height .48s cubic-bezier(.2,.78,.2,1),padding .48s cubic-bezier(.2,.78,.2,1),transform .48s cubic-bezier(.2,.78,.2,1);
   width:28%;
   height:38%;
   top:2%;
@@ -456,8 +457,8 @@ main:has(.folder-home){
 .folder-track .folder-scene.open .folder-note:nth-child(1){left:1%;top:2%;transform:rotate(0);z-index:6}
 .folder-track .folder-scene.open .folder-note:nth-child(2){left:36%;top:2%;transform:rotate(0);z-index:7}
 .folder-track .folder-scene.open .folder-note:nth-child(3){left:71%;top:2%;transform:rotate(0);z-index:6}
-.folder-track .folder-scene.open .folder-note b{font-size:clamp(12px,1.55cqi,18px);line-height:1.12;overflow-wrap:anywhere}
-.folder-track .folder-scene.open .folder-note i{font-size:clamp(12px,1.8cqi,21px);line-height:1.2;margin-top:5%;-webkit-line-clamp:4}
+.folder-track .folder-scene.open .folder-note b{font-size:clamp(12px,5cqi,22px);line-height:1.12;overflow-wrap:anywhere}
+.folder-track .folder-scene.open .folder-note i{font-size:clamp(12px,6.2cqi,23px);line-height:1.2;margin-top:5%;-webkit-line-clamp:4}
 .folder-track .folder-scene.open .folder-note iframe{max-height:38%}
 .folder-track .folder-scene.open .folder-note progress{height:8px;max-height:10px}
 .folder-track .folder-scene.open .folder-photo{
@@ -476,8 +477,8 @@ main:has(.folder-home){
   .folder-track .folder-scene.open{width:min(96vw,700px)}
   .folder-track:has(.folder-scene.open){height:min(140vw,800px)}
   .folder-track .folder-scene.open .folder-note{padding:5% 4%;gap:3%}
-  .folder-track .folder-scene.open .folder-note b{font-size:clamp(10px,2.8cqi,16px)}
-  .folder-track .folder-scene.open .folder-note i{font-size:clamp(10px,3.2cqi,17px);line-height:1.14}
+  .folder-track .folder-scene.open .folder-note b{font-size:clamp(10px,4.5cqi,18px)}
+  .folder-track .folder-scene.open .folder-note i{font-size:clamp(10px,5.2cqi,19px);line-height:1.14}
   .folder-track .folder-scene.open .folder-photo{padding:1.5%}
   .folder-track .folder-scene.open .folder-photo small{font-size:clamp(9px,2.3cqi,13px)}
 }
@@ -487,8 +488,8 @@ main:has(.folder-home){
   .folder-track .folder-scene.open .folder-note:nth-child(1){left:0}
   .folder-track .folder-scene.open .folder-note:nth-child(2){left:35.5%}
   .folder-track .folder-scene.open .folder-note:nth-child(3){left:71%}
-  .folder-track .folder-scene.open .folder-note b{font-size:clamp(9px,2.6cqi,13px)}
-  .folder-track .folder-scene.open .folder-note i{font-size:clamp(9px,3cqi,14px)}
+  .folder-track .folder-scene.open .folder-note b{font-size:clamp(9px,4.2cqi,15px)}
+  .folder-track .folder-scene.open .folder-note i{font-size:clamp(9px,4.8cqi,16px)}
   .folder-track .folder-scene.open .folder-photo{width:46%;height:45%}
   .folder-track .folder-scene.open .folder-photo:nth-child(1){left:2%}
   .folder-track .folder-scene.open .folder-photo:nth-child(2){left:52%}
