@@ -20,81 +20,108 @@
   const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{alpha:true});
   if(!ctx){status.textContent='The bracelet could not load.';return}
   view.append(canvas);
-  const count=18,step=Math.PI*2/count,unlocked=new Set([0]),dots=[];
+  const count=18,step=Math.PI*2/count,unlocked=new Set([0]),dots=[],faceCache=new Map();
   let width=0,height=0,dpr=1,scale=1,angle=0,target=0,drag=null,frame=0,lastDraw=0;
   const projected=[],DESIGN_WIDTH=478,DESIGN_HEIGHT=158;
+  const bracelet={radius:200,halfHeight:27,thickness:12,railHeight:9.5,elevation:.22,cameraDistance:1200,centerY:67};
   const tell=slot=>parent.postMessage({type:'charm-detail',slot},location.origin);
   parent.postMessage({type:'bracelet-ready'},location.origin);
   addEventListener('message',event=>{
     if(event.origin!==location.origin||event.source!==parent||event.data?.type!=='charm-state')return;
     unlocked.clear();unlocked.add(0);
     for(const slot of event.data.slots||[])if(Number.isInteger(slot)&&slot>=0&&slot<count)unlocked.add(slot);
+    faceCache.clear();
     requestRender();
   });
   function roundedRect(c,x,y,w,h,r){
     r=Math.max(0,Math.min(r,w/2,h/2));c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();
   }
-  function drawRaisedRail(c,x,y,w,h,lower=false){
-    const radius=Math.min(h*.46,w*.09),shine=c.createLinearGradient(0,y,0,y+h);
-    if(lower){shine.addColorStop(0,'#4c504d');shine.addColorStop(.17,'#858985');shine.addColorStop(.36,'#f1f0ea');shine.addColorStop(.56,'#d5d6d0');shine.addColorStop(.76,'#faf9f4');shine.addColorStop(.93,'#9a9d98');shine.addColorStop(1,'#555a56')}
-    else{shine.addColorStop(0,'#4e5350');shine.addColorStop(.15,'#a4a7a2');shine.addColorStop(.32,'#fbfaf5');shine.addColorStop(.51,'#d0d2cc');shine.addColorStop(.69,'#fffef9');shine.addColorStop(.88,'#8d918c');shine.addColorStop(1,'#515652')}
-    roundedRect(c,x,y,w,h,radius);c.fillStyle=shine;c.fill();c.lineWidth=.85;c.strokeStyle='rgba(48,53,50,.92)';c.stroke();
-    c.save();roundedRect(c,x+.9,y+.8,w-1.8,h-1.6,radius*.82);c.clip();
-    c.beginPath();c.moveTo(x+w*.08,y+h*.31);c.bezierCurveTo(x+w*.3,y+h*.2,x+w*.7,y+h*.2,x+w*.92,y+h*.31);c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=Math.max(.7,h*.075);c.stroke();
-    for(const t of [.57,.72]){c.beginPath();c.moveTo(x+w*.12,y+h*t);c.lineTo(x+w*.88,y+h*t);c.strokeStyle=t<.6?'rgba(255,255,255,.24)':'rgba(51,56,52,.14)';c.lineWidth=.45;c.stroke()}
-    c.restore();
+  function projectPoint(theta,y,radial=0){
+    const radius=bracelet.radius+radial,x=radius*Math.sin(theta),z=radius*Math.cos(theta),e=bracelet.elevation;
+    const depth=y*Math.sin(e)+z*Math.cos(e),perspective=bracelet.cameraDistance/(bracelet.cameraDistance-depth);
+    return{x:DESIGN_WIDTH/2+x*perspective,y:bracelet.centerY-(y*Math.cos(e)-z*Math.sin(e))*perspective,depth};
+  }
+  function linkQuad(theta0,theta1,yTop,yBottom,radial){
+    return[projectPoint(theta0,yTop,radial),projectPoint(theta1,yTop,radial),projectPoint(theta1,yBottom,radial),projectPoint(theta0,yBottom,radial)];
+  }
+  function traceQuad(c,q){c.beginPath();c.moveTo(q[0].x,q[0].y);for(let i=1;i<q.length;i++)c.lineTo(q[i].x,q[i].y);c.closePath()}
+  function interpolate(a,b,t){return{x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t}}
+  function metalGradient(c,q,kind='face'){
+    const from=kind==='cap'?interpolate(q[0],q[1],.5):interpolate(q[0],q[1],.5),to=kind==='cap'?interpolate(q[3],q[2],.5):interpolate(q[3],q[2],.5),g=c.createLinearGradient(from.x,from.y,to.x,to.y);
+    const stops=kind==='cap'?[[0,'#454a47'],[.16,'#aeb1ab'],[.35,'#fffef8'],[.56,'#d6d7d1'],[.78,'#f8f7f1'],[1,'#555a56']]:[[0,'#4b504d'],[.12,'#d7d8d2'],[.27,'#fffef9'],[.48,'#a6aaa5'],[.7,'#f4f3ed'],[.88,'#b3b6b0'],[1,'#4e5350']];
+    for(const [p,color] of stops)g.addColorStop(p,color);return g;
+  }
+  function fillQuad(c,q,fill,stroke='rgba(53,58,54,.88)',lineWidth=.8){
+    traceQuad(c,q);if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.lineWidth=lineWidth;c.strokeStyle=stroke;c.lineJoin='round';c.stroke()}
+  }
+  function drawBrushLines(c,q){
+    for(const t of [.2,.31,.7,.8]){const a=interpolate(q[0],q[3],t),b=interpolate(q[1],q[2],t);c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.strokeStyle=t<.5?'rgba(255,255,255,.24)':'rgba(45,50,47,.16)';c.lineWidth=.55;c.stroke()}
+  }
+  function faceTexture(index){
+    const isUnlocked=unlocked.has(index),key=index+':'+(isUnlocked?'open':'locked');if(faceCache.has(key))return faceCache.get(key);
+    const image=document.createElement('canvas');image.width=192;image.height=128;const f=image.getContext('2d');
+    if(isUnlocked){drawCharmArt(index,0,0,image.width,image.height,f)}
+    else{
+      const dark=f.createLinearGradient(0,0,image.width,image.height);dark.addColorStop(0,'#080b0a');dark.addColorStop(.3,'#181c1b');dark.addColorStop(.62,'#080b0a');dark.addColorStop(.84,'#202422');dark.addColorStop(1,'#090c0b');f.fillStyle=dark;f.fillRect(0,0,image.width,image.height);
+    }
+    const gloss=f.createLinearGradient(0,0,0,image.height);gloss.addColorStop(0,'rgba(255,255,255,.2)');gloss.addColorStop(.35,'rgba(255,255,255,.025)');gloss.addColorStop(.8,'rgba(20,36,30,.02)');gloss.addColorStop(1,'rgba(11,25,21,.23)');f.fillStyle=gloss;f.fillRect(0,0,image.width,image.height);
+    if(!isUnlocked){
+      const cx=image.width/2,cy=image.height/2,size=35;f.lineCap='round';f.lineJoin='round';f.strokeStyle='#f4f5ef';f.fillStyle='#f4f5ef';f.lineWidth=5;
+      f.beginPath();f.arc(cx,cy-9,size*.31,Math.PI,0);f.lineTo(cx+size*.31,cy+1);f.stroke();roundedRect(f,cx-size*.39,cy-1,size*.78,size*.62,3);f.fill();
+      f.fillStyle='#171b19';f.beginPath();f.arc(cx,cy+7,2.5,0,Math.PI*2);f.fill();f.fillRect(cx-1.4,cy+8,2.8,7);
+    }
+    faceCache.set(key,image);return image;
+  }
+  function drawImageTriangle(image,src,dst){
+    const [s0,s1,s2]=src,[d0,d1,d2]=dst,den=s0.x*(s1.y-s2.y)+s1.x*(s2.y-s0.y)+s2.x*(s0.y-s1.y);if(Math.abs(den)<1e-7)return;
+    const a=(d0.x*(s1.y-s2.y)+d1.x*(s2.y-s0.y)+d2.x*(s0.y-s1.y))/den;
+    const b=(d0.y*(s1.y-s2.y)+d1.y*(s2.y-s0.y)+d2.y*(s0.y-s1.y))/den;
+    const cc=(d0.x*(s2.x-s1.x)+d1.x*(s0.x-s2.x)+d2.x*(s1.x-s0.x))/den;
+    const d=(d0.y*(s2.x-s1.x)+d1.y*(s0.x-s2.x)+d2.y*(s1.x-s0.x))/den;
+    const e=(d0.x*(s1.x*s2.y-s2.x*s1.y)+d1.x*(s2.x*s0.y-s0.x*s2.y)+d2.x*(s0.x*s1.y-s1.x*s0.y))/den;
+    const f=(d0.y*(s1.x*s2.y-s2.x*s1.y)+d1.y*(s2.x*s0.y-s0.x*s2.y)+d2.y*(s0.x*s1.y-s1.x*s0.y))/den;
+    const c=ctx;c.save();c.beginPath();c.moveTo(d0.x,d0.y);c.lineTo(d1.x,d1.y);c.lineTo(d2.x,d2.y);c.closePath();c.clip();c.transform(a,b,cc,d,e,f);c.drawImage(image,0,0);c.restore();
+  }
+  function drawImageQuad(image,q){
+    const w=image.width,h=image.height,z={x:0,y:0},x={x:w,y:0},xy={x:w,y:h},y={x:0,y:h};
+    drawImageTriangle(image,[z,x,xy],[q[0],q[1],q[2]]);drawImageTriangle(image,[z,xy,y],[q[0],q[2],q[3]]);
   }
   function drawMetalLink(item){
-    const {x,y,w,h,depth,index,theta}=item,c=ctx;
-    const x0=x-w/2,y0=y-h/2,corner=Math.min(4.8,w*.1,h*.075),faceForward=Math.cos(theta)>.045;
-    c.save();c.globalAlpha=.82+depth*.18;
-    // A continuous metal body sits behind the recessed face and the raised rails.
-    c.shadowColor='rgba(31,34,31,.38)';c.shadowBlur=depth>.55?4.5:2;c.shadowOffsetY=1.5;
-    const body=c.createLinearGradient(0,y0,0,y0+h);
-    body.addColorStop(0,'#555a56');body.addColorStop(.09,'#d6d7d1');body.addColorStop(.2,'#f7f6f0');body.addColorStop(.48,'#8e938e');body.addColorStop(.76,'#f0efea');body.addColorStop(.92,'#a0a39e');body.addColorStop(1,'#484d49');
-    roundedRect(c,x0,y0,w,h,corner);c.fillStyle=body;c.fill();c.shadowColor='transparent';c.lineWidth=1.05;c.strokeStyle='#424744';c.stroke();
+    const {index,theta,frontFacing,outer,inner,depth,hitQuad}=item,c=ctx;
+    const visible=frontFacing?outer:inner,half=bracelet.halfHeight,rail=bracelet.railHeight,halfStep=step*.5,outerR=bracelet.thickness*.5,innerR=-outerR;
+    const left=theta-halfStep,right=theta+halfStep,depthShade=Math.max(0,Math.min(1,(depth+bracelet.radius)/(bracelet.radius*2)));
+    c.save();c.globalAlpha=.86+depthShade*.14;c.shadowColor='rgba(26,29,27,.32)';c.shadowBlur=depthShade>.55?4:2;c.shadowOffsetY=1.2;
+    const capL=[projectPoint(left,half,outerR),projectPoint(left,half,innerR),projectPoint(left,-half,innerR),projectPoint(left,-half,outerR)];
+    const capR=[projectPoint(right,half,outerR),projectPoint(right,half,innerR),projectPoint(right,-half,innerR),projectPoint(right,-half,outerR)];
+    fillQuad(c,capL,metalGradient(c,capL,'cap'),'rgba(55,59,56,.8)',.8);fillQuad(c,capR,metalGradient(c,capR,'cap'),'rgba(55,59,56,.8)',.8);
+    const topCap=[projectPoint(left,half,outerR),projectPoint(right,half,outerR),projectPoint(right,half,innerR),projectPoint(left,half,innerR)];
+    const bottomCap=[projectPoint(left,-half,outerR),projectPoint(right,-half,outerR),projectPoint(right,-half,innerR),projectPoint(left,-half,innerR)];
+    fillQuad(c,topCap,metalGradient(c,topCap,'cap'),'rgba(61,65,62,.9)',.8);fillQuad(c,bottomCap,metalGradient(c,bottomCap,'cap'),'rgba(55,59,56,.9)',.8);
+    c.shadowColor='transparent';
 
-    const railH=h*.195,railInset=Math.max(.7,w*.012),sideInset=Math.max(2.3,w*.055);
-    const px=x0+sideInset,pw=Math.max(3,w-sideInset*2),py=y0+railH*.69,ph=h-railH*1.38,pr=Math.min(2.8,pw*.055);
-    // The panel is sunk into a dark well; its narrow rim catches light along the bevel.
-    roundedRect(c,px,py,pw,ph,pr+1);c.fillStyle='#414643';c.fill();c.lineWidth=.8;c.strokeStyle='rgba(39,44,41,.95)';c.stroke();
-    const panelInset=Math.max(.8,w*.018),ix=px+panelInset,iy=py+panelInset,iw=Math.max(2,pw-panelInset*2),ih=Math.max(2,ph-panelInset*2),ir=Math.min(2.2,pr*.75);
-    roundedRect(c,ix,iy,iw,ih,ir);
-    if(faceForward){
-      if(unlocked.has(index)){
-        c.save();c.clip();drawCharmArt(index,ix,iy,iw,ih);
-        const gloss=c.createLinearGradient(ix,iy,ix,iy+ih);gloss.addColorStop(0,'rgba(255,255,255,.28)');gloss.addColorStop(.34,'rgba(255,255,255,.03)');gloss.addColorStop(.82,'rgba(20,36,30,.02)');gloss.addColorStop(1,'rgba(11,25,21,.26)');c.fillStyle=gloss;c.fillRect(ix,iy,iw,ih);c.restore();
-      }else{
-        const dark=c.createLinearGradient(ix,iy,ix+iw,iy+ih);dark.addColorStop(0,'#090d0c');dark.addColorStop(.3,'#171b1a');dark.addColorStop(.62,'#080b0a');dark.addColorStop(.84,'#202422');dark.addColorStop(1,'#0a0d0c');
-        c.fillStyle=dark;c.fill();
-        c.save();c.strokeStyle='rgba(255,255,255,.92)';c.fillStyle='rgba(255,255,255,.96)';c.lineWidth=Math.max(1.2,Math.min(2.1,iw*.045));c.lineCap='round';c.lineJoin='round';
-        const size=Math.min(iw*.3,ih*.38),cx=x,centerY=iy+ih*.5,bodyW=size*.78,bodyH=size*.56,bodyY=centerY-size*.18;
-        c.beginPath();c.arc(cx,bodyY-size*.02,size*.27,Math.PI,0);c.lineTo(cx+size*.27,bodyY+size*.13);c.stroke();
-        roundedRect(c,cx-bodyW/2,bodyY+size*.1,bodyW,bodyH,Math.max(1,size*.08));c.fill();
-        c.fillStyle='#151a18';c.beginPath();c.arc(cx,bodyY+size*.38,Math.max(.8,size*.045),0,Math.PI*2);c.fill();c.fillRect(cx-size*.025,bodyY+size*.39,size*.05,size*.1);c.restore();
-      }
+    fillQuad(c,visible,metalGradient(c,visible,'face'),'rgba(52,57,54,.96)',1.05);
+    if(frontFacing){
+      const panelTheta=step*.405,panelTop=half-rail*.78,panelBottom=-half+rail*.78,panelRadial=outerR-1.15;
+      const well=linkQuad(theta-panelTheta,theta+panelTheta,panelTop,panelBottom,panelRadial);
+      const imageQuad=linkQuad(theta-step*.375,theta+step*.375,panelTop-1.05,panelBottom+1.05,panelRadial-1.1);
+      const dark=c.createLinearGradient(well[0].x,well[0].y,well[2].x,well[2].y);dark.addColorStop(0,'#363b38');dark.addColorStop(.45,'#101412');dark.addColorStop(1,'#303532');
+      fillQuad(c,well,dark,'rgba(43,48,45,.98)',.9);drawImageQuad(faceTexture(index),imageQuad);
+      c.beginPath();c.moveTo(imageQuad[0].x,imageQuad[0].y);for(let i=1;i<4;i++)c.lineTo(imageQuad[i].x,imageQuad[i].y);c.closePath();c.strokeStyle='rgba(244,245,238,.84)';c.lineWidth=.75;c.stroke();
     }else{
-      // Inner-facing panels stay plain steel, with fine brushed highlights and no charms.
-      const inner=c.createLinearGradient(ix,iy,ix+iw,iy+ih);inner.addColorStop(0,'#747975');inner.addColorStop(.18,'#e5e4de');inner.addColorStop(.42,'#a9aca7');inner.addColorStop(.66,'#f0efe9');inner.addColorStop(.86,'#9da19b');inner.addColorStop(1,'#656a66');
-      c.fillStyle=inner;c.fill();c.save();roundedRect(c,ix,iy,iw,ih,ir);c.clip();
-      for(const t of [.22,.31,.7,.79]){c.beginPath();c.moveTo(ix+iw*.13,iy+ih*t);c.lineTo(ix+iw*.87,iy+ih*t);c.strokeStyle=t<.5?'rgba(255,255,255,.28)':'rgba(49,54,50,.16)';c.lineWidth=.48;c.stroke()}
-      c.restore();
+      drawBrushLines(c,visible);
     }
-    // Bevel around the inset remains slim so the link reads as jewellery, not a card.
-    roundedRect(c,px,py,pw,ph,pr+1);c.lineWidth=.72;c.strokeStyle='rgba(242,243,236,.76)';c.stroke();
-    c.beginPath();c.moveTo(px+pw*.08,py+ph*.92);c.lineTo(px+pw*.92,py+ph*.92);c.strokeStyle='rgba(38,43,40,.55)';c.lineWidth=.65;c.stroke();
-
-    // Narrow side walls and hairline seams join each link to its neighbours.
-    c.beginPath();c.moveTo(x0+railInset,y0+railH*.78);c.lineTo(x0+railInset,y0+h-railH*.78);c.moveTo(x0+w-railInset,y0+railH*.78);c.lineTo(x0+w-railInset,y0+h-railH*.78);c.strokeStyle='rgba(45,50,47,.82)';c.lineWidth=Math.max(.75,w*.018);c.stroke();
-    c.beginPath();c.moveTo(x0+railInset+1.15,y0+railH*.82);c.lineTo(x0+railInset+1.15,y0+h-railH*.82);c.moveTo(x0+w-railInset-1.15,y0+railH*.82);c.lineTo(x0+w-railInset-1.15,y0+h-railH*.82);c.strokeStyle='rgba(255,255,255,.72)';c.lineWidth=.65;c.stroke();
-    // The raised upper and lower rails overlap the neighbouring link edges to read as one band.
-    drawRaisedRail(c,x0+railInset,y0+1,w-railInset*2,railH,false);
-    drawRaisedRail(c,x0+railInset,y0+h-railH-1,w-railInset*2,railH,true);
+    // Separate raised rail faces sit on the shared 3D link boundaries, so their silhouette follows the ring.
+    const railLeft=theta-step*.5,railRight=theta+step*.5,surfaceR=frontFacing?outerR:innerR;
+    const upper=linkQuad(railLeft,railRight,half,half-rail,surfaceR),lower=linkQuad(railLeft,railRight,-half+rail,-half,surfaceR);
+    fillQuad(c,upper,metalGradient(c,upper,'face'),'rgba(49,54,51,.96)',.9);fillQuad(c,lower,metalGradient(c,lower,'face'),'rgba(49,54,51,.96)',.9);
+    for(const q of [upper,lower]){const a=interpolate(q[0],q[3],.26),b=interpolate(q[1],q[2],.26);c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.strokeStyle='rgba(255,255,255,.82)';c.lineWidth=Math.max(.7,bracelet.railHeight*.085);c.stroke()}
+    // Fine seam lines keep the individual links legible without separating the continuous band.
+    for(const edge of [capL,capR]){c.beginPath();c.moveTo(edge[0].x,edge[0].y);c.lineTo(edge[3].x,edge[3].y);c.strokeStyle='rgba(42,47,44,.55)';c.lineWidth=.75;c.stroke()}
     c.restore();
   }
-  function drawCharmArt(index,x,y,w,h){
-    const c=ctx;
-    if(index!==0){drawUnlockedVignette(index,x,y,w,h);return}
+  function drawCharmArt(index,x,y,w,h,targetContext=ctx){
+    const c=targetContext;
+    if(index!==0){drawUnlockedVignette(index,x,y,w,h,c);return}
     const sky=c.createLinearGradient(0,y,0,y+h);sky.addColorStop(0,'#8ec8d1');sky.addColorStop(.55,'#d3e6c6');sky.addColorStop(1,'#6baf78');c.fillStyle=sky;c.fillRect(x,y,w,h);
     // A miniature Gardens by the Bay scene: conservatories, Supertrees, foliage and the central waterfall.
     c.fillStyle='rgba(244,247,222,.68)';c.beginPath();c.ellipse(x+w*.5,y+h*.27,w*.44,h*.23,0,Math.PI,Math.PI*2);c.lineTo(x+w*.94,y+h*.34);c.quadraticCurveTo(x+w*.5,y+h*.06,x+w*.06,y+h*.34);c.closePath();c.fill();
@@ -113,8 +140,8 @@
     c.fillStyle='#b5e3d7';c.beginPath();c.ellipse(x+w*.5,y+h*.78,w*.2,h*.055,0,0,Math.PI*2);c.fill();c.strokeStyle='#e8f4df';c.lineWidth=Math.max(.8,w*.02);c.stroke();
     c.fillStyle='rgba(38,100,63,.88)';for(let i=0;i<14;i++){const fx=x+w*(i/13),fy=y+h*(.76+((i*7)%5)*.035);c.beginPath();c.ellipse(fx,fy,w*.018,h*.027,(i%2?-.55:.55),0,Math.PI*2);c.fill()}
   }
-  function drawUnlockedVignette(index,x,y,w,h){
-    const c=ctx;const palettes=[['#b6dceb','#2687a3','#f7e4a0'],['#ffd98b','#df6e4b','#493a5d'],['#9bd1d0','#377f75','#e8d99d'],['#b6d9a5','#3c8758','#f6e7a0']];
+  function drawUnlockedVignette(index,x,y,w,h,targetContext=ctx){
+    const c=targetContext;const palettes=[['#b6dceb','#2687a3','#f7e4a0'],['#ffd98b','#df6e4b','#493a5d'],['#9bd1d0','#377f75','#e8d99d'],['#b6d9a5','#3c8758','#f6e7a0']];
     const colors=palettes[(index-1)%palettes.length],g=c.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,colors[0]);g.addColorStop(1,colors[1]);c.fillStyle=g;c.fillRect(x,y,w,h);
     c.fillStyle=colors[2];c.beginPath();c.arc(x+w*.72,y+h*.28,Math.min(w,h)*.12,0,Math.PI*2);c.fill();
     c.fillStyle='rgba(25,66,59,.75)';c.beginPath();c.moveTo(x,y+h*.73);c.lineTo(x+w*.23,y+h*.42);c.lineTo(x+w*.4,y+h*.65);c.lineTo(x+w*.61,y+h*.35);c.lineTo(x+w*.82,y+h*.68);c.lineTo(x+w,y+h*.46);c.lineTo(x+w,y+h);c.lineTo(x,y+h);c.closePath();c.fill();
@@ -123,16 +150,16 @@
   function draw(){
     const c=ctx,W=DESIGN_WIDTH,H=DESIGN_HEIGHT;if(!width||!height)return;
     c.setTransform(dpr*scale,0,0,dpr*scale,0,0);c.clearRect(0,0,W,H);projected.length=0;
-    const cx=W/2,cy=H*.43,rx=W*.355,ry=H*.245,baseW=Math.max(25,W*.13),baseH=H*.405;
-    // The inner opening and its polished rim remain visible behind the links.
-    c.save();c.beginPath();c.ellipse(cx,cy+H*.005,rx*.69,ry*.54,0,Math.PI,Math.PI*2);c.strokeStyle='rgba(65,70,66,.56)';c.lineWidth=Math.max(2,H*.025);c.stroke();
-    c.beginPath();c.ellipse(cx,cy+H*.005,rx*.64,ry*.47,0,Math.PI,Math.PI*2);c.strokeStyle='rgba(255,255,255,.92)';c.lineWidth=Math.max(1,H*.014);c.stroke();c.restore();
     const links=[];
     for(let index=0;index<count;index++){
-      const theta=index*step+angle,cos=Math.cos(theta),depth=(cos+1)/2,scale=.82+.18*depth;
-      const x=cx+rx*Math.sin(theta),y=cy+ry*cos;
-      const w=baseW*(.21+.79*Math.pow(Math.abs(cos),.78))*scale,h=baseH*scale;
-      links.push({index,theta,x,y,w,h,depth});
+      const theta=index*step+angle,frontFacing=Math.cos(theta)>0,left=theta-step*.5,right=theta+step*.5;
+      const outer=linkQuad(left,right,bracelet.halfHeight,-bracelet.halfHeight,bracelet.thickness*.5);
+      const inner=linkQuad(left,right,bracelet.halfHeight,-bracelet.halfHeight,-bracelet.thickness*.5);
+      const visible=frontFacing?outer:inner,depth=[...outer,...inner].reduce((sum,p)=>sum+p.depth,0)/(outer.length+inner.length);
+      const panelTop=bracelet.halfHeight-bracelet.railHeight*.78,panelBottom=-bracelet.halfHeight+bracelet.railHeight*.78;
+      const hitQuad=frontFacing?linkQuad(theta-step*.375,theta+step*.375,panelTop-1.05,panelBottom+1.05,bracelet.thickness*.5-2.25):null;
+      const center=visible.reduce((sum,p)=>({x:sum.x+p.x/4,y:sum.y+p.y/4}),{x:0,y:0});
+      links.push({index,theta,frontFacing,outer,inner,hitQuad,depth,x:center.x,y:center.y});
     }
     links.sort((a,b)=>a.depth-b.depth);
     for(const item of links){drawMetalLink(item);projected.push(item)}
@@ -150,15 +177,21 @@
     const box=view.getBoundingClientRect();if(!box.width||!box.height)return;
     dpr=Math.min(window.devicePixelRatio||1,2);width=box.width;height=box.height;scale=width/DESIGN_WIDTH;canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);draw();
   }
+  function pointInPolygon(x,y,points){
+    let inside=false;
+    for(let i=0,j=points.length-1;i<points.length;j=i++){
+      const a=points[i],b=points[j];if((a.y>y)!==(b.y>y)&&x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x)inside=!inside;
+    }
+    return inside;
+  }
   new ResizeObserver(resize).observe(view);addEventListener('resize',resize,{passive:true});
   for(let i=0;i<3;i++){const button=document.createElement('button');button.type='button';button.setAttribute('aria-label','Bracelet position '+(i+1));button.onclick=()=>{target=i*Math.PI*2/3;requestRender()};nav.append(button);dots.push(button)}
   view.addEventListener('pointerdown',event=>{if(event.pointerType==='mouse'&&event.button!==0)return;drag={x:event.clientX,target};view.setPointerCapture(event.pointerId)});
   view.addEventListener('pointermove',event=>{if(!drag)return;target=drag.target+(event.clientX-drag.x)*(.012/scale);requestRender()});
   function release(event){
     if(!drag)return;const moved=Math.abs(event.clientX-drag.x);drag=null;
-    if(moved<7){const rect=view.getBoundingClientRect(),px=(event.clientX-rect.left)/scale,py=(event.clientY-rect.top)/scale;let nearest=null,distance=Infinity;
-      for(const item of projected){if(Math.cos(item.theta)<=.045)continue;const d=Math.hypot((px-item.x)*.82,py-item.y);if(d<distance){distance=d;nearest=item}}
-      if(nearest&&distance<Math.max(nearest.w*.75,24))tell(nearest.index);
+    if(moved<7){const rect=view.getBoundingClientRect(),px=(event.clientX-rect.left)/scale,py=(event.clientY-rect.top)/scale;
+      for(let i=projected.length-1;i>=0;i--){const item=projected[i];if(!item.frontFacing||Math.cos(item.theta)<=.045||!item.hitQuad)continue;if(pointInPolygon(px,py,item.hitQuad)){tell(item.index);break}}
     }
   }
   view.addEventListener('pointerup',release);view.addEventListener('pointercancel',event=>{drag=null});
