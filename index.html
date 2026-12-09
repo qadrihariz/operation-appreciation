@@ -249,10 +249,10 @@ main:has(.folder-home){max-width:1500px;padding-inline:0;overflow:clip}
 .folder-track .folder-note{--w:43%;--h:40%}
 .folder-track .folder-note:nth-child(1),.folder-track .folder-note:nth-child(3){z-index:1}
 .folder-track .folder-note:nth-child(2){z-index:3}
-.folder-scene.open .folder-note:nth-child(1){left:-4%;top:15%;transform:rotate(-18deg)}
-.folder-scene.open .folder-note:nth-child(2){left:28.5%;top:8%;transform:rotate(0)}
-.folder-scene.open .folder-note:nth-child(3){left:61%;top:15%;transform:rotate(18deg)}
-.folder-scene.open .folder-note{transition:left .48s cubic-bezier(.2,.78,.2,1),top .48s cubic-bezier(.2,.78,.2,1),transform .48s cubic-bezier(.2,.78,.2,1)}
+.folder-scene.open .folder-note:nth-child(1){--w:32%;--h:60%;left:1%;top:15%;transform:rotate(-18deg)}
+.folder-scene.open .folder-note:nth-child(2){--w:32%;--h:60%;left:34%;top:8%;transform:rotate(0)}
+.folder-scene.open .folder-note:nth-child(3){--w:32%;--h:60%;left:67%;top:15%;transform:rotate(18deg)}
+.folder-scene.open .folder-note{transition:left .48s cubic-bezier(.2,.78,.2,1),top .48s cubic-bezier(.2,.78,.2,1),width .48s cubic-bezier(.2,.78,.2,1),height .48s cubic-bezier(.2,.78,.2,1),transform .48s cubic-bezier(.2,.78,.2,1)}
 
 .folder-track .folder-photo img{height:90%}
 .folder-photo small{display:flex;justify-content:space-between;font:500 2cqw var(--heading)}
