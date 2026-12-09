@@ -500,6 +500,8 @@ main:has(.folder-home){
 
 
 /* Shared navigation header across every authenticated route. */
+body:has(.wallhead)>header{flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:clamp(8px,1.5vw,20px);padding:clamp(10px,1.25vw,18px) clamp(12px,4vw,64px)}
+
 body>header{
   flex-wrap:nowrap;justify-content:space-between;align-items:center;
   gap:clamp(8px,1.5vw,20px);padding:clamp(10px,1.25vw,18px) clamp(12px,4vw,64px)
