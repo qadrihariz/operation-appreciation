@@ -247,6 +247,8 @@ main:has(.folder-home){max-width:1500px;padding-inline:0;overflow:clip}
 .folder-scene[data-place=right]{transform:translateX(42%) scale(.72);z-index:1}
 .folder-track .folder-note[hidden]{display:none}
 .folder-track .folder-note{--w:43%;--h:40%}
+.folder-track .folder-note:nth-child(1),.folder-track .folder-note:nth-child(3){z-index:1}
+.folder-track .folder-note:nth-child(2){z-index:3}
 .folder-track .folder-photo img{height:90%}
 .folder-photo small{display:flex;justify-content:space-between;font:500 2cqw var(--heading)}
 .folder-note iframe{display:block;width:100%;aspect-ratio:478/158;border:0;pointer-events:none}
@@ -307,7 +309,7 @@ function home(){
  const front='<svg class="folder-glass folder-front-glass" viewBox="0 0 960 1050" aria-hidden="true"><defs><linearGradient id="sleeve" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".46"/><stop offset=".42" stop-color="#e9e9e5" stop-opacity=".36"/><stop offset=".77" stop-color="#e1e2df" stop-opacity=".52"/><stop offset="1" stop-color="#c6c8c4" stop-opacity=".55"/></linearGradient></defs><path d="'+rim+'" transform="translate(3 5)" fill="none" stroke="#8f918b" stroke-width="7" opacity=".35"/><path d="'+rim+'" class="sleeve-surface" fill="url(#sleeve)" stroke="#d2cfc9" stroke-width="7"/><path d="'+rim+'" fill="none" stroke="#fff" stroke-width="3.5" stroke-opacity=".86"/></svg>';
 
  const pose=(x,y,tilt,dx,dy)=>'--x:'+x+'%;--y:'+y+'%;--tilt:'+tilt+'deg;--dx:'+dx+'%;--dy:'+dy+'%;--fan:'+tilt/2+'deg';
- const poses=[pose(6,22,-7,-15,-35),pose(29,30,2,0,-29),pose(52,22,7,15,-35)];
+ const poses=[pose(20,23,-24,-15,-35),pose(31,13,0,0,-29),pose(43,22,24,15,-35)];
  const note=(slot,href,title,body,extra='')=>'<a class="folder-card folder-note" href="'+href+'" style="'+poses[slot]+'" '+extra+'><b>'+title+'</b>'+body+'</a>';
  const blog=note(0,'#blog','','<i></i>','hidden data-sample')+note(1,'#blog','Community Blog','<i>Read and share notes</i>')+note(2,'#blog','','<i></i>','hidden data-sample');
  const workers=['mei','ravi'].map((key,i)=>'<a class="folder-card folder-photo" href="#'+key+'" style="'+pose(i?50:19,i?16:12,i?11:-12,i?12:-19,-28)+'"><div class="card-face">'+photo(i?1:3)+'<small>'+(i?'December':'November')+' <span>Spotlight</span></small></div></a>').join('');
