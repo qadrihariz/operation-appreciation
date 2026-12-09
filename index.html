@@ -255,7 +255,7 @@ main:has(.folder-home){max-width:1500px;padding-inline:0;overflow:clip}
 .folder-track .folder-note{container-type:inline-size;overflow:hidden;box-sizing:border-box;padding:5% 4%;display:flex;flex-direction:column;gap:3%;min-width:0}
 .folder-track .folder-note b{display:block;max-width:100%;font:400 clamp(8px,8cqi,15px)/1.12 var(--heading);overflow-wrap:anywhere}
 .folder-track .folder-note i{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;max-width:100%;margin:3% 0 0;font:italic 100 clamp(9px,10cqi,20px)/1.08 var(--body);overflow-wrap:anywhere}
-.folder-track .folder-note[data-sample] i,[data-moment]{-webkit-line-clamp:2}
+.folder-track .folder-note[data-sample] i,.folder-track .folder-note [data-moment]{-webkit-line-clamp:2}
 .folder-track .folder-note[data-task],.folder-track .folder-note[data-moment]{min-height:0}
 .folder-track .folder-note progress{display:block;flex:0 0 auto;height:5cqi;max-height:8px;margin-top:3%;border-radius:99px}
 .folder-track .folder-note iframe{flex:0 0 auto;max-height:30%;height:auto;aspect-ratio:478/158;object-fit:contain}
@@ -265,9 +265,11 @@ main:has(.folder-home){max-width:1500px;padding-inline:0;overflow:clip}
 .folder-track .folder-photo small{font-size:clamp(7px,2.1cqi,11px);line-height:1.1}
 @media(max-width:650px){
  .folder-track{--size:min(58vw,62vh)}
+ .folder-scene[data-place=left]{transform:translateX(-48%) scale(.78)}
+ .folder-scene[data-place=right]{transform:translateX(48%) scale(.78)}
  .folder-track .folder-note{padding:5% 4%;gap:2%}
- .folder-track .folder-note b{font-size:clamp(8px,8cqi,12px);line-height:1.08}
- .folder-track .folder-note i{font-size:clamp(9px,10cqi,15px);line-height:1.06}
+ .folder-track .folder-note b{font-size:clamp(10px,8cqi,12px);line-height:1.08}
+ .folder-track .folder-note i{font-size:clamp(10px,10cqi,15px);line-height:1.06}
  .folder-track .folder-note progress{height:5cqi;max-height:6px}
 }
 
