@@ -1,7 +1,9 @@
+const profileAvatars={mascot_1:{src:'assets/avatars/mascot_1.png',label:'Green mascot'},mascot_2:{src:'assets/avatars/mascot_2.png',label:'Blue and purple mascot'},mascot_3:{src:'assets/avatars/mascot_3.png',label:'Orange mascot'},mascot_4:{src:'assets/avatars/mascot_4.png',label:'Pink mascot'}};
 function mountProfile(){
  const main=document.querySelector('main');
- main.innerHTML=`<div class="profile-view"><section class="profile-pane identity"><a class="profile-back" href="#scrapbook" aria-label="Back to Community stories">←</a><button class="profile-settings" aria-expanded="false">Settings</button><img src="avatar.webp" alt=""><h1></h1><p class="bio"></p><form hidden><label>Display name<input name="display_name" maxlength="40" required></label><label>About you<textarea name="bio" maxlength="180" rows="2"></textarea></label><button>Save changes</button></form><small class="notice" role="status"></small></section><section class="profile-pane"><div class="profile-head"><h2>My Bracelet</h2><small class="count"></small></div><iframe src="bracelet.html" title="Interactive charm bracelet"></iframe><p class="achievement" aria-live="polite"></p></section><section class="profile-pane"><h2>My Task</h2><div class="tasks">Loading progress…</div></section><section class="profile-pane"><h2>Your Little Moments</h2><div class="archive">Loading your notes…</div></section></div>`;
+ main.innerHTML=`<div class="profile-view"><section class="profile-pane identity"><a class="profile-back" href="#scrapbook" aria-label="Back to Community stories">←</a><button class="profile-settings" aria-expanded="false">Settings</button><img class="profile-avatar" src="${profileAvatars.mascot_2.src}" alt="Blue and purple mascot"><h1></h1><p class="bio"></p><form hidden><label>Display name<input name="display_name" maxlength="40" required></label><label>About you<textarea name="bio" maxlength="180" rows="2"></textarea></label><fieldset class="avatar-picker"><legend>Choose your avatar</legend><img class="avatar-preview" src="${profileAvatars.mascot_2.src}" alt="Selected blue and purple mascot"><input type="hidden" name="avatar_id" value="mascot_2"><div class="avatar-options" role="group" aria-label="Choose one of four campaign mascots"></div></fieldset><button type="submit">Save changes</button></form><small class="notice" role="status"></small></section><section class="profile-pane"><div class="profile-head"><h2>My Bracelet</h2><small class="count"></small></div><iframe src="bracelet.html" title="Interactive charm bracelet"></iframe><p class="achievement" aria-live="polite"></p></section><section class="profile-pane"><h2>My Task</h2><div class="tasks">Loading progress…</div></section><section class="profile-pane"><h2>Your Little Moments</h2><div class="archive">Loading your notes…</div></section></div>`;
  const root=main.firstElementChild, find=s=>root.querySelector(s),form=find('form'),settings=find('.profile-settings'),notice=find('.notice'),frame=find('iframe');
+ const avatarImage=find('.profile-avatar'),avatarPreview=find('.avatar-preview'),avatarOptions=find('.avatar-options');
  const controller=new AbortController(),signal=controller.signal, urls=[];
  const defaultName=member.user_metadata?.username||'Your profile';
  let tasks=[],loaded=false;
@@ -13,12 +15,14 @@ function mountProfile(){
   return res;
  }
  function rpc(name,data={}){return authorized('/rest/v1/rpc/'+name,{method:'POST',body:JSON.stringify(data)})}
- function showIdentity(name,bio){find('h1').textContent=name;find('.bio').textContent=bio;form.elements.display_name.value=name;form.elements.bio.value=bio}
- showIdentity(defaultName,'');
+ function selectAvatar(id){if(!profileAvatars[id])id='mascot_2';form.elements.avatar_id.value=id;avatarPreview.src=profileAvatars[id].src;avatarPreview.alt='Selected '+profileAvatars[id].label.toLowerCase();avatarImage.src=profileAvatars[id].src;avatarImage.alt=profileAvatars[id].label;for(const option of avatarOptions.children){const selected=option.dataset.avatar===id;option.setAttribute('aria-pressed',String(selected));if(selected)option.setAttribute('aria-current','true');else option.removeAttribute('aria-current')}}
+ for(const [id,avatar] of Object.entries(profileAvatars)){const option=document.createElement('button');option.type='button';option.className='avatar-option';option.dataset.avatar=id;option.setAttribute('aria-label',avatar.label);option.setAttribute('aria-pressed','false');const image=document.createElement('img');image.src=avatar.src;image.alt='';image.draggable=false;option.append(image);option.onclick=()=>selectAvatar(id);avatarOptions.append(option)}
+ function showIdentity(name,bio,avatarId='mascot_2'){find('h1').textContent=name;find('.bio').textContent=bio;form.elements.display_name.value=name;form.elements.bio.value=bio;selectAvatar(avatarId)}
+ showIdentity(defaultName,'','mascot_2');
  settings.disabled=true;
  settings.onclick=()=>{form.hidden=!form.hidden;settings.setAttribute('aria-expanded',String(!form.hidden));if(!form.hidden)form.elements.display_name.focus()};
- form.onsubmit=async e=>{e.preventDefault();const name=form.elements.display_name.value.trim(),bio=form.elements.bio.value.trim();if(!name)return;form.querySelector('button').disabled=true;
- try{await rpc('oa_save_profile',{display_name:name,bio});showIdentity(name,bio);form.hidden=true;settings.setAttribute('aria-expanded','false');notice.textContent='Profile saved.'}catch(err){notice.textContent=err.message}finally{form.querySelector('button').disabled=false}};
+ form.onsubmit=async e=>{e.preventDefault();const name=form.elements.display_name.value.trim(),bio=form.elements.bio.value.trim(),avatarId=form.elements.avatar_id.value;if(!name||!profileAvatars[avatarId])return;form.querySelector('button[type="submit"]').disabled=true;
+ try{await rpc('oa_save_profile',{display_name:name,bio,avatar_id:avatarId});showIdentity(name,bio,avatarId);form.hidden=true;settings.setAttribute('aria-expanded','false');notice.textContent='Profile saved.'}catch(err){notice.textContent=err.message}finally{form.querySelector('button[type="submit"]').disabled=false}};
  function syncBand(){frame.contentWindow?.postMessage({type:'charm-state',slots:tasks.filter(t=>t.earned).map(t=>t.slot)},location.origin)}
  window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==frame.contentWindow)return;
  if(e.data?.type==='bracelet-ready')syncBand();
@@ -45,7 +49,7 @@ function mountProfile(){
  track.onpointermove=e=>{if(drag)track.scrollLeft=drag.left+drag.x-e.clientX};
  track.onpointerup=track.onpointercancel=()=>{if(!drag)return;const idx=Math.round(track.scrollLeft/(cards[1].offsetLeft-cards[0].offsetLeft));drag=null;track.classList.remove('dragging');go(Math.max(0,Math.min(cards.length-1,idx)))}}
  async function refresh(){try{const data=await (await rpc('oa_my_profile')).json();if(signal.aborted)return;
- if(!loaded){showIdentity(data.preferences?.display_name||defaultName,data.preferences?.bio||'');showArchive(data.notes);loaded=true}
+ if(!loaded){showIdentity(data.preferences?.display_name||defaultName,data.preferences?.bio||'',data.preferences?.avatar_id||'mascot_2');showArchive(data.notes);loaded=true}
  tasks=data.tasks||[];showTasks(data.streak);settings.disabled=false;find('.count').textContent=(1+tasks.filter(t=>t.earned).length)+' / 18 charms';syncBand();
  }catch(err){if(signal.aborted)return;notice.textContent=err.message;if(!loaded){find('.tasks').textContent='Progress unavailable.';find('.archive').textContent='Your notes could not load.'}}}
  refresh();const timer=setInterval(()=>{if(!document.hidden)refresh()},60000);
