@@ -287,6 +287,61 @@ main:has(.folder-home){max-width:1500px;padding-inline:0;overflow:clip}
 .folder-scene.open .folder-note:nth-child(2){left:28.5%;top:7%;transform-origin:center center;transform:rotate(0);z-index:3}
 .folder-scene.open .folder-note:nth-child(3){left:63.5%;top:15%;transform-origin:center center;transform:rotate(23deg);z-index:1}
 .folder-scene.open .folder-note{transition:left .48s cubic-bezier(.2,.78,.2,1),top .48s cubic-bezier(.2,.78,.2,1),transform .48s cubic-bezier(.2,.78,.2,1)}
+
+/* Workers Spotlight detail stories use one centred vertical column. */
+.portraits .pair{
+ width:min(100%,900px);
+ box-sizing:border-box;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ gap:clamp(18px,2.6vw,30px);
+ text-align:center;
+}
+.portraits .pair figure{
+ position:relative;
+ top:auto;
+ flex:0 0 auto;
+ width:min(100%,520px);
+ box-sizing:border-box;
+ margin:0 auto;
+}
+.portraits .pair figure img{
+ display:block;
+ width:100%;
+ height:auto;
+ max-height:none;
+ object-fit:contain;
+}
+.portraits .pair>div{
+ width:min(100%,760px);
+ min-width:0;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ text-align:center;
+}
+.portraits .pair .tag{align-self:center}
+.portraits .pair h1,.portraits .pair h2{max-width:100%;text-align:center}
+.portraits .pair blockquote,.portraits .pair p,.portraits .pair small{
+ width:100%;
+ max-width:100%;
+ box-sizing:border-box;
+ text-align:center;
+ overflow-wrap:anywhere;
+}
+.portraits .pair blockquote{margin:0 0 8px}
+.portraits .pair p{font-size:clamp(17px,1.5vw,21px);line-height:1.55}
+.portraits .pair small{display:block}
+@media(max-width:660px){
+ .portraits article{padding:clamp(24px,7vw,36px) 5vw}
+ .portraits .pair{gap:18px}
+ .portraits .pair figure{width:min(100%,520px);padding:7px}
+ .portraits .pair figure img{height:auto}
+ .portraits .pair h1,.portraits .pair h2{font-size:clamp(34px,9vw,42px)}
+ .portraits .pair blockquote{font-size:clamp(20px,5.8vw,24px)}
+ .portraits .pair p{font-size:clamp(17px,4.8vw,19px);line-height:1.5}
+}
 </style><link rel="stylesheet" href="profile.css?v=75a2c31"><link rel="stylesheet" href="toast.css"><script src="toast.js"></script><script src="profile.js?v=75a2c31"></script></head><body class="locked"><div class="campaign-background" aria-hidden="true"></div><section id="entrance" aria-label="Operation Appreciation account"><div class="account-panel">
 <div id="choices"><button type="button" data-mode="signup">Sign up</button><button type="button" data-mode="login">Login</button></div>
 <form id="account-form" hidden><label id="username-label">Username<input name="username" autocomplete="username" pattern="[A-Za-z0-9_]{2,24}" title="Use 2–24 letters, numbers or underscores" maxlength="24"></label><label>Email<input name="email" type="email" required autocomplete="email"></label><label>Password<input name="password" type="password" required></label><button id="authenticate"></button><button type="button" class="account-back">Back</button></form><p role="status" id="account-status"></p></div></section><header><a href="#stories" class="logo"><span aria-hidden="true" class="face">☺</span><span>Operation <br>Appreciation</span></a><nav aria-label="Page navigation"><button type="button" class="route-arrow" id="route-back" aria-label="Back" title="Back">←</button><button type="button" class="route-arrow" id="route-forward" aria-label="Forward" title="Forward">→</button><a href="#profile">My profile</a><button type="button" id="sign-out">Sign out</button></nav></header><main id="main"></main>
