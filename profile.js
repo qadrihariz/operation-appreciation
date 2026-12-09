@@ -26,7 +26,7 @@ function mountProfile(){
  function syncBand(){frame.contentWindow?.postMessage({type:'charm-state',slots:tasks.filter(t=>t.earned).map(t=>t.slot)},location.origin)}
  window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==frame.contentWindow)return;
  if(e.data?.type==='bracelet-ready')syncBand();
- if(e.data?.type==='charm-detail'){const task=tasks.find(t=>t.slot===e.data.slot&&t.earned);find('.achievement').textContent=e.data.slot===0?'Waterfall · Your starter charm, available when you join Operation Appreciation.':task?task.title+' · '+task.description:''}},{signal});
+ if(e.data?.type==='charm-detail'){const task=tasks.find(t=>t.slot===e.data.slot&&t.earned);find('.achievement').textContent=e.data.slot===0?'Waterfall · Your starter charm, available when you join Kollectives.':task?task.title+' · '+task.description:''}},{signal});
  frame.onload=syncBand;
  function showTasks(streak){const box=find('.tasks');box.replaceChildren();
  for(const task of tasks){const count=Math.min(streak,task.goal);put(box,'h3',task.title);put(box,'p',task.description);put(box,'small','Day '+count+' of '+task.goal+(task.earned?' · Charm earned':''));
