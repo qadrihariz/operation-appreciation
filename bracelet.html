@@ -34,41 +34,62 @@
   function roundedRect(c,x,y,w,h,r){
     r=Math.max(0,Math.min(r,w/2,h/2));c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();
   }
+  function drawRaisedRail(c,x,y,w,h,lower=false){
+    const radius=Math.min(h*.46,w*.09),shine=c.createLinearGradient(0,y,0,y+h);
+    if(lower){shine.addColorStop(0,'#4c504d');shine.addColorStop(.17,'#858985');shine.addColorStop(.36,'#f1f0ea');shine.addColorStop(.56,'#d5d6d0');shine.addColorStop(.76,'#faf9f4');shine.addColorStop(.93,'#9a9d98');shine.addColorStop(1,'#555a56')}
+    else{shine.addColorStop(0,'#4e5350');shine.addColorStop(.15,'#a4a7a2');shine.addColorStop(.32,'#fbfaf5');shine.addColorStop(.51,'#d0d2cc');shine.addColorStop(.69,'#fffef9');shine.addColorStop(.88,'#8d918c');shine.addColorStop(1,'#515652')}
+    roundedRect(c,x,y,w,h,radius);c.fillStyle=shine;c.fill();c.lineWidth=.85;c.strokeStyle='rgba(48,53,50,.92)';c.stroke();
+    c.save();roundedRect(c,x+.9,y+.8,w-1.8,h-1.6,radius*.82);c.clip();
+    c.beginPath();c.moveTo(x+w*.08,y+h*.31);c.bezierCurveTo(x+w*.3,y+h*.2,x+w*.7,y+h*.2,x+w*.92,y+h*.31);c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=Math.max(.7,h*.075);c.stroke();
+    for(const t of [.57,.72]){c.beginPath();c.moveTo(x+w*.12,y+h*t);c.lineTo(x+w*.88,y+h*t);c.strokeStyle=t<.6?'rgba(255,255,255,.24)':'rgba(51,56,52,.14)';c.lineWidth=.45;c.stroke()}
+    c.restore();
+  }
   function drawMetalLink(item){
     const {x,y,w,h,depth,index,theta}=item,c=ctx;
-    const x0=x-w/2,y0=y-h/2,r=Math.min(7,w*.18,h*.16);
-    c.save();
-    c.globalAlpha=.78+depth*.22;
-    c.shadowColor='rgba(40,33,24,.33)';c.shadowBlur=depth>0.55?5:2;c.shadowOffsetY=2;
-    const metal=c.createLinearGradient(x0,y0,x0+w,y0+h);
-    metal.addColorStop(0,'#747875');metal.addColorStop(.12,'#f7f6ef');metal.addColorStop(.29,'#a7aaa6');metal.addColorStop(.48,'#f4f3ec');metal.addColorStop(.73,'#8b8e8a');metal.addColorStop(.9,'#f1f0e9');metal.addColorStop(1,'#656966');
-    roundedRect(c,x0,y0,w,h,r);c.fillStyle=metal;c.fill();c.shadowColor='transparent';
-    c.lineWidth=Math.max(1.1,w*.025);c.strokeStyle='#545955';c.stroke();
-    const inset=Math.max(2,w*.075),px=x0+inset,py=y0+h*.13,pw=Math.max(3,w-inset*2),ph=h*.69,pr=Math.min(4,pw*.12);
-    const faceForward=Math.cos(theta)>.045;
+    const x0=x-w/2,y0=y-h/2,corner=Math.min(4.8,w*.1,h*.075),faceForward=Math.cos(theta)>.045;
+    c.save();c.globalAlpha=.82+depth*.18;
+    // A continuous metal body sits behind the recessed face and the raised rails.
+    c.shadowColor='rgba(31,34,31,.38)';c.shadowBlur=depth>.55?4.5:2;c.shadowOffsetY=1.5;
+    const body=c.createLinearGradient(0,y0,0,y0+h);
+    body.addColorStop(0,'#555a56');body.addColorStop(.09,'#d6d7d1');body.addColorStop(.2,'#f7f6f0');body.addColorStop(.48,'#8e938e');body.addColorStop(.76,'#f0efea');body.addColorStop(.92,'#a0a39e');body.addColorStop(1,'#484d49');
+    roundedRect(c,x0,y0,w,h,corner);c.fillStyle=body;c.fill();c.shadowColor='transparent';c.lineWidth=1.05;c.strokeStyle='#424744';c.stroke();
+
+    const railH=h*.195,railInset=Math.max(.7,w*.012),sideInset=Math.max(2.3,w*.055);
+    const px=x0+sideInset,pw=Math.max(3,w-sideInset*2),py=y0+railH*.69,ph=h-railH*1.38,pr=Math.min(2.8,pw*.055);
+    // The panel is sunk into a dark well; its narrow rim catches light along the bevel.
+    roundedRect(c,px,py,pw,ph,pr+1);c.fillStyle='#414643';c.fill();c.lineWidth=.8;c.strokeStyle='rgba(39,44,41,.95)';c.stroke();
+    const panelInset=Math.max(.8,w*.018),ix=px+panelInset,iy=py+panelInset,iw=Math.max(2,pw-panelInset*2),ih=Math.max(2,ph-panelInset*2),ir=Math.min(2.2,pr*.75);
+    roundedRect(c,ix,iy,iw,ih,ir);
     if(faceForward){
-      roundedRect(c,px,py,pw,ph,pr);
       if(unlocked.has(index)){
-        c.save();c.clip();drawCharmArt(index,px,py,pw,ph);
-        const gloss=c.createLinearGradient(px,py,px,py+ph);gloss.addColorStop(0,'rgba(255,255,255,.34)');gloss.addColorStop(.42,'rgba(255,255,255,0)');gloss.addColorStop(1,'rgba(18,42,37,.18)');c.fillStyle=gloss;c.fillRect(px,py,pw,ph);c.restore();
+        c.save();c.clip();drawCharmArt(index,ix,iy,iw,ih);
+        const gloss=c.createLinearGradient(ix,iy,ix,iy+ih);gloss.addColorStop(0,'rgba(255,255,255,.28)');gloss.addColorStop(.34,'rgba(255,255,255,.03)');gloss.addColorStop(.82,'rgba(20,36,30,.02)');gloss.addColorStop(1,'rgba(11,25,21,.26)');c.fillStyle=gloss;c.fillRect(ix,iy,iw,ih);c.restore();
       }else{
-        const dark=c.createLinearGradient(px,py,px+pw,py+ph);dark.addColorStop(0,'#090d0c');dark.addColorStop(.44,'#171c1b');dark.addColorStop(.72,'#090b0a');dark.addColorStop(1,'#252927');
+        const dark=c.createLinearGradient(ix,iy,ix+iw,iy+ih);dark.addColorStop(0,'#090d0c');dark.addColorStop(.3,'#171b1a');dark.addColorStop(.62,'#080b0a');dark.addColorStop(.84,'#202422');dark.addColorStop(1,'#0a0d0c');
         c.fillStyle=dark;c.fill();
-        c.save();c.strokeStyle='rgba(255,255,255,.92)';c.fillStyle='rgba(255,255,255,.96)';c.lineWidth=Math.max(1.2,Math.min(2.1,pw*.045));c.lineCap='round';c.lineJoin='round';
-        const size=Math.min(pw*.30,ph*.38),cx=x,cy=py+ph*.52,bodyW=size*.78,bodyH=size*.58,bodyY=cy-size*.14;
-        c.beginPath();c.arc(cx,bodyY+size*.06,size*.28,Math.PI,0);c.lineTo(cx+size*.28,bodyY+size*.24);c.stroke();
-        roundedRect(c,cx-bodyW/2,bodyY+size*.18,bodyW,bodyH,Math.max(1,size*.08));c.fill();
-        c.fillStyle='#151a18';c.beginPath();c.arc(cx,bodyY+size*.39,Math.max(.8,size*.045),0,Math.PI*2);c.fill();c.restore();
+        c.save();c.strokeStyle='rgba(255,255,255,.92)';c.fillStyle='rgba(255,255,255,.96)';c.lineWidth=Math.max(1.2,Math.min(2.1,iw*.045));c.lineCap='round';c.lineJoin='round';
+        const size=Math.min(iw*.3,ih*.38),cx=x,centerY=iy+ih*.5,bodyW=size*.78,bodyH=size*.56,bodyY=centerY-size*.18;
+        c.beginPath();c.arc(cx,bodyY-size*.02,size*.27,Math.PI,0);c.lineTo(cx+size*.27,bodyY+size*.13);c.stroke();
+        roundedRect(c,cx-bodyW/2,bodyY+size*.1,bodyW,bodyH,Math.max(1,size*.08));c.fill();
+        c.fillStyle='#151a18';c.beginPath();c.arc(cx,bodyY+size*.38,Math.max(.8,size*.045),0,Math.PI*2);c.fill();c.fillRect(cx-size*.025,bodyY+size*.39,size*.05,size*.1);c.restore();
       }
-      c.lineWidth=Math.max(.8,w*.014);c.strokeStyle='rgba(255,255,255,.84)';roundedRect(c,px,py,pw,ph,pr);c.stroke();
     }else{
-      const back=c.createLinearGradient(x0,py,x0+w,py+ph);back.addColorStop(0,'#737873');back.addColorStop(.2,'#ecebe4');back.addColorStop(.5,'#969994');back.addColorStop(.77,'#f6f4ec');back.addColorStop(1,'#686d68');
-      roundedRect(c,px,py,pw,ph,pr);c.fillStyle=back;c.fill();c.lineWidth=Math.max(.8,w*.014);c.strokeStyle='rgba(255,255,255,.8)';c.stroke();
-      c.beginPath();c.moveTo(px+pw*.16,py+ph*.2);c.lineTo(px+pw*.84,py+ph*.2);c.strokeStyle='rgba(53,59,54,.38)';c.lineWidth=.8;c.stroke();
+      // Inner-facing panels stay plain steel, with fine brushed highlights and no charms.
+      const inner=c.createLinearGradient(ix,iy,ix+iw,iy+ih);inner.addColorStop(0,'#747975');inner.addColorStop(.18,'#e5e4de');inner.addColorStop(.42,'#a9aca7');inner.addColorStop(.66,'#f0efe9');inner.addColorStop(.86,'#9da19b');inner.addColorStop(1,'#656a66');
+      c.fillStyle=inner;c.fill();c.save();roundedRect(c,ix,iy,iw,ih,ir);c.clip();
+      for(const t of [.22,.31,.7,.79]){c.beginPath();c.moveTo(ix+iw*.13,iy+ih*t);c.lineTo(ix+iw*.87,iy+ih*t);c.strokeStyle=t<.5?'rgba(255,255,255,.28)':'rgba(49,54,50,.16)';c.lineWidth=.48;c.stroke()}
+      c.restore();
     }
-    // Raised side rails and a narrow connector seam give each panel a linked metal frame.
-    c.beginPath();c.moveTo(x0+2,y0+r);c.lineTo(x0+2,y0+h-r);c.moveTo(x0+w-2,y0+r);c.lineTo(x0+w-2,y0+h-r);c.strokeStyle='rgba(255,255,255,.76)';c.lineWidth=Math.max(.8,w*.018);c.stroke();
-    c.beginPath();c.moveTo(x0+w*.12,y0+h*.91);c.lineTo(x0+w*.88,y0+h*.91);c.strokeStyle='rgba(45,50,46,.45)';c.lineWidth=Math.max(.8,h*.018);c.stroke();
+    // Bevel around the inset remains slim so the link reads as jewellery, not a card.
+    roundedRect(c,px,py,pw,ph,pr+1);c.lineWidth=.72;c.strokeStyle='rgba(242,243,236,.76)';c.stroke();
+    c.beginPath();c.moveTo(px+pw*.08,py+ph*.92);c.lineTo(px+pw*.92,py+ph*.92);c.strokeStyle='rgba(38,43,40,.55)';c.lineWidth=.65;c.stroke();
+
+    // Narrow side walls and hairline seams join each link to its neighbours.
+    c.beginPath();c.moveTo(x0+railInset,y0+railH*.78);c.lineTo(x0+railInset,y0+h-railH*.78);c.moveTo(x0+w-railInset,y0+railH*.78);c.lineTo(x0+w-railInset,y0+h-railH*.78);c.strokeStyle='rgba(45,50,47,.82)';c.lineWidth=Math.max(.75,w*.018);c.stroke();
+    c.beginPath();c.moveTo(x0+railInset+1.15,y0+railH*.82);c.lineTo(x0+railInset+1.15,y0+h-railH*.82);c.moveTo(x0+w-railInset-1.15,y0+railH*.82);c.lineTo(x0+w-railInset-1.15,y0+h-railH*.82);c.strokeStyle='rgba(255,255,255,.72)';c.lineWidth=.65;c.stroke();
+    // The raised upper and lower rails overlap the neighbouring link edges to read as one band.
+    drawRaisedRail(c,x0+railInset,y0+1,w-railInset*2,railH,false);
+    drawRaisedRail(c,x0+railInset,y0+h-railH-1,w-railInset*2,railH,true);
     c.restore();
   }
   function drawCharmArt(index,x,y,w,h){
