@@ -283,9 +283,9 @@ main:has(.folder-home){max-width:1500px;padding-inline:0;overflow:clip}
 @media(max-width:650px){.folder-track{--size:min(49vw,62vh)}.folder-scene[data-place=left]{transform:translateX(-115%) scale(.66)}.folder-scene[data-place=right]{transform:translateX(15%) scale(.66)}.slide-heading{padding-inline:15px}}
 @media(prefers-reduced-motion:reduce){.folder-track .folder-scene{transition:none}}
 /* Opening the folder only repositions and fans out the existing notes. */
-.folder-scene.open .folder-note:nth-child(1){left:1%;top:13%;transform:rotate(-18deg)}
-.folder-scene.open .folder-note:nth-child(2){left:28.5%;top:7%;transform:rotate(0);z-index:3}
-.folder-scene.open .folder-note:nth-child(3){left:56%;top:13%;transform:rotate(18deg)}
+.folder-scene.open .folder-note:nth-child(1){left:-6%;top:15%;transform-origin:center center;transform:rotate(-23deg);z-index:1}
+.folder-scene.open .folder-note:nth-child(2){left:28.5%;top:7%;transform-origin:center center;transform:rotate(0);z-index:3}
+.folder-scene.open .folder-note:nth-child(3){left:63.5%;top:15%;transform-origin:center center;transform:rotate(23deg);z-index:1}
 .folder-scene.open .folder-note{transition:left .48s cubic-bezier(.2,.78,.2,1),top .48s cubic-bezier(.2,.78,.2,1),transform .48s cubic-bezier(.2,.78,.2,1)}
 </style><link rel="stylesheet" href="profile.css?v=75a2c31"><link rel="stylesheet" href="toast.css"><script src="toast.js"></script><script src="profile.js?v=75a2c31"></script></head><body class="locked"><div class="campaign-background" aria-hidden="true"></div><section id="entrance" aria-label="Operation Appreciation account"><div class="account-panel">
 <div id="choices"><button type="button" data-mode="signup">Sign up</button><button type="button" data-mode="login">Login</button></div>
