@@ -240,7 +240,7 @@ body { isolation:isolate; background:#fff1dd; }
 #entrance::before,#entrance::after { content:none; }
 footer { background:#fff5e6dc; }
 .attachment{display:grid;gap:7px;margin:10px 0;font:400 15px/1.3 var(--heading)}.attachment input{max-width:100%;font:inherit}.attachment .attachment-preview{max-height:150px;object-fit:contain}.attachment button{justify-self:start}.attachment [hidden]{display:none}.reader .copy img{object-fit:contain;max-height:50svh}
-</style><link rel="stylesheet" href="profile.css"><script src="profile.js"></script></head><body class="locked"><div class="campaign-background" aria-hidden="true"></div><section id="entrance" aria-label="Operation Appreciation account"><div class="account-panel">
+</style><link rel="stylesheet" href="profile.css"><link rel="stylesheet" href="toast.css"><script src="toast.js"></script><script src="profile.js"></script></head><body class="locked"><div class="campaign-background" aria-hidden="true"></div><section id="entrance" aria-label="Operation Appreciation account"><div class="account-panel">
 <div id="choices"><button type="button" data-mode="signup">Sign up</button><button type="button" data-mode="login">Login</button></div>
 <form id="account-form" hidden><label id="username-label">Username<input name="username" autocomplete="username" pattern="[A-Za-z0-9_]{2,24}" title="Use 2–24 letters, numbers or underscores" maxlength="24"></label><label>Email<input name="email" type="email" required autocomplete="email"></label><label>Password<input name="password" type="password" required></label><button id="authenticate"></button><button type="button" class="account-back">Back</button></form><p role="status" id="account-status"></p></div></section><header><a href="#stories" class="logo"><span aria-hidden="true" class="face">☺</span><span>Operation <br>Appreciation</span></a><nav aria-label="Page navigation"><button type="button" class="route-arrow" id="route-back" aria-label="Back" title="Back">←</button><button type="button" class="route-arrow" id="route-forward" aria-label="Forward" title="Forward">→</button><a href="#profile">My profile</a><button type="button" id="sign-out">Sign out</button></nav></header><main id="main"></main><footer><b>Operation Appreciation · Singapore</b><span>Concept edition · Sample worker spotlights and AI-generated portraits · Community notes are visitor submissions.</span></footer>
 <script>
@@ -439,6 +439,41 @@ function setupWall(){
   }
  }
 
+ async function progressSnapshot(){
+  const session=await currentSession();if(!session)return null;
+  const response=await fetch(projectUrl+'/rest/v1/rpc/oa_my_profile',{method:'POST',headers:{apikey:publicKey,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:'{}',cache:'no-store',signal:AbortSignal.timeout(10000)});
+  if(!response.ok)return null;
+  const data=await response.json();return {streak:Number(data.streak)||0,tasks:Array.isArray(data.tasks)?data.tasks:[]};
+ }
+ const toastMemory=new Set();
+ function singaporeDate(){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Singapore',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());return parts.filter(part=>part.type!=='literal').map(part=>part.value).join('-')}
+ function toastWasShown(key){if(toastMemory.has(key))return true;try{return localStorage.getItem(key)==='1'}catch{return false}}
+ function rememberToast(key){toastMemory.add(key);try{localStorage.setItem(key,'1')}catch{}}
+ function notifyProgressChange(before,after,userId){
+  if(!before||!after||!userId)return false;
+  const newlyEarned=after.tasks.find(task=>task.earned&&!before.tasks.some(old=>old.earned&&(old.slot===task.slot||old.title===task.title)));
+  if(newlyEarned){
+   const key='oa-toast:achievement:'+userId+':'+(newlyEarned.slot??newlyEarned.title);
+   if(toastWasShown(key))return false;
+   rememberToast(key);window.OAToast?.show({title:'New charm unlocked!',message:newlyEarned.title?newlyEarned.title+' is now on your bracelet.':'A new little milestone for your bracelet.'});return true;
+  }
+  if(after.streak<=before.streak)return false;
+  const objective=after.tasks.find(task=>!task.earned&&Number(task.goal)>0);
+  if(!objective)return false;
+  const goal=Number(objective.goal)||after.streak,day=Math.min(after.streak,goal);
+  const key='oa-toast:objective:'+userId+':'+singaporeDate();if(toastWasShown(key))return false;
+  rememberToast(key);window.OAToast?.show({title:'Objective complete!',message:'Day '+day+' of '+goal+' completed.'});return true;
+ }
+ function monitorProgress(before,userId,{tries=4,delay=900}={}){
+  if(!before||!userId)return;
+  void (async()=>{for(let attemptIndex=0;attemptIndex<tries;attemptIndex++){
+   if(attemptIndex)await new Promise(resolve=>setTimeout(resolve,delay));
+   if(member?.id!==userId)return;
+   try{const after=await progressSnapshot();if(notifyProgressChange(before,after,userId))return}catch{}
+  }})();
+ }
+ function monitorModeratedPhoto(before,userId){monitorProgress(before,userId,{tries:40,delay:15000})}
+
  invite.onclick=e=>{if(!dragged||!e.detail){stop();composer.showModal()}};
  cancel.onclick=()=>composer.close();composer.oncancel=e=>{if(send.disabled)e.preventDefault()};
  composer.onclose=()=>{clearPhoto();input.value='';attempt=null;feedback.textContent=''};
@@ -446,13 +481,14 @@ function setupWall(){
   e.preventDefault();if(send.disabled)return;const message=input.value.trim();
   if(!message){feedback.textContent='Please write a note first.';return}
   if(attempt?.message!==message||attempt.photo!==attachment)attempt={id:crypto.randomUUID(),message,photo:attachment};
-  const record={id:attempt.id,message};picker.disabled=remove.disabled=true;send.disabled=cancel.disabled=input.disabled=true;feedback.textContent='Submitting…';
+  const record={id:attempt.id,message},userId=member?.id;picker.disabled=remove.disabled=true;send.disabled=cancel.disabled=input.disabled=true;feedback.textContent='Submitting…';
+  let progressBefore=null;try{progressBefore=await progressSnapshot()}catch{}
   try{
    if(attachment){
     await submissionRequest('/rest/v1/rpc/check_note_text',JSON.stringify({body:message}));
     await submissionRequest('/storage/v1/object/community-photos/'+record.id+'.jpg',attachment,'image/jpeg');
     await submissionRequest('/rest/v1/rpc/submit_photo_note',JSON.stringify({note_id:record.id,body:message}));
-    if(alive){composer.close();notice.textContent='Submitted for review.'}return;
+    if(alive){composer.close();notice.textContent='Submitted for review.'}monitorModeratedPhoto(progressBefore,userId);return;
    }
    const res=await request('',{method:'POST',body:JSON.stringify(record)});
    if(!res.ok&&res.status!==409)throw Error((await res.json()).message);
@@ -461,7 +497,7 @@ function setupWall(){
    if(confirmed?.message!==message||!confirmed.username)throw Error();
    if(!alive)return;
    revision++;shared=[{...record,username:confirmed.username},...shared.filter(n=>n.id!==record.id)];composer.close();
-   notice.textContent='Your note is on the public canvas.';repaint();
+   notice.textContent='Your note is on the public canvas.';repaint();monitorProgress(progressBefore,userId);
   }catch(error){feedback.textContent=error.message==='Please rephrase your note and try again.'?error.message:'Could not confirm your note. Please retry.'}
   finally{picker.disabled=remove.disabled=send.disabled=cancel.disabled=input.disabled=false}
  };
