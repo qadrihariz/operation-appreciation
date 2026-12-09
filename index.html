@@ -658,6 +658,14 @@ body>header nav :is(a,button){white-space:nowrap}
     aspect-ratio:82 / 100
   }
 }
+
+/* Keep expanded desktop note cards lower within the fixed carousel area. */
+@media(min-width:741px) and (orientation:landscape){
+  .folder-track .folder-scene.open .folder-note{top:14%}
+  .folder-track .folder-scene.open .folder-note:nth-child(1),
+  .folder-track .folder-scene.open .folder-note:nth-child(2),
+  .folder-track .folder-scene.open .folder-note:nth-child(3){top:14%}
+}
 </style><link rel="stylesheet" href="profile.css?v=75a2c31"><link rel="stylesheet" href="toast.css"><script src="toast.js"></script><script src="profile.js?v=75a2c31"></script></head><body class="locked"><div class="campaign-background" aria-hidden="true"></div><section id="entrance" aria-label="Kollectives account"><div class="account-panel">
 <div id="choices"><button type="button" data-mode="signup">Sign up</button><button type="button" data-mode="login">Login</button></div>
 <form id="account-form" hidden><label id="username-label">Username<input name="username" autocomplete="username" pattern="[A-Za-z0-9_]{2,24}" title="Use 2–24 letters, numbers or underscores" maxlength="24"></label><label>Email<input name="email" type="email" required autocomplete="email"></label><label>Password<input name="password" type="password" required></label><button id="authenticate"></button><button type="button" class="account-back">Back</button></form><p role="status" id="account-status"></p></div></section><header><a href="#stories" class="logo" aria-label="Kollectives home"><img src="assets/kollectives-logo.png" alt="Kollectives"></a><nav aria-label="Page navigation"><button type="button" class="route-arrow" id="route-back" aria-label="Back" title="Back">←</button><button type="button" class="route-arrow" id="route-forward" aria-label="Forward" title="Forward">→</button><a href="#profile">My profile</a><button type="button" id="sign-out">Sign out</button></nav></header><main id="main"></main>
