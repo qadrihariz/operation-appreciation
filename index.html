@@ -413,6 +413,90 @@ main:has(.folder-home){
   .folder-track .folder-scene,.folder-home .slide-dots button:after{transition:none}
 }
 
+
+/* Folder size and fully expanded content refinement */
+.folder-track{
+  --size:min(55.5vw,72vh,700px);
+  height:calc(var(--size)*1.48);
+  margin-top:clamp(18px,2.5vh,32px);
+}
+.folder-track .folder-scene[data-place=left]{left:calc(50% - var(--size)*.68)}
+.folder-track .folder-scene[data-place=right]{left:calc(50% + var(--size)*.68)}
+.folder-home .slide-dots{margin-top:clamp(8px,1.3vh,16px)}
+.folder-track:has(.folder-scene.open){height:min(130vw,1100px)}
+.folder-track .folder-scene.open{
+  width:min(94vw,900px);
+  aspect-ratio:960/1050;
+  transition:width .52s cubic-bezier(.2,.78,.2,1),transform .52s cubic-bezier(.2,.78,.2,1);
+  z-index:5;
+}
+.folder-track .folder-scene.open .folder-glass{
+  inset:auto auto 0 50%;
+  width:var(--size);
+  height:calc(var(--size)*1050/960);
+  transform:translateX(-50%);
+}
+.folder-track .folder-scene.open .folder-toggle{
+  inset:auto auto 0 50%;
+  width:var(--size);
+  height:calc(var(--size)*1050/960);
+  transform:translateX(-50%);
+}
+.folder-track .folder-scene.open .folder-items{z-index:5}
+.folder-track .folder-scene.open .folder-note{
+  width:28%;
+  height:38%;
+  top:2%;
+  padding:4% 3.5%;
+  gap:4%;
+  overflow:hidden;
+  transform:rotate(0);
+  z-index:6;
+}
+.folder-track .folder-scene.open .folder-note:nth-child(1){left:1%;top:2%;transform:rotate(0);z-index:6}
+.folder-track .folder-scene.open .folder-note:nth-child(2){left:36%;top:2%;transform:rotate(0);z-index:7}
+.folder-track .folder-scene.open .folder-note:nth-child(3){left:71%;top:2%;transform:rotate(0);z-index:6}
+.folder-track .folder-scene.open .folder-note b{font-size:clamp(12px,1.55cqi,18px);line-height:1.12;overflow-wrap:anywhere}
+.folder-track .folder-scene.open .folder-note i{font-size:clamp(12px,1.8cqi,21px);line-height:1.2;margin-top:5%;-webkit-line-clamp:4}
+.folder-track .folder-scene.open .folder-note iframe{max-height:38%}
+.folder-track .folder-scene.open .folder-note progress{height:8px;max-height:10px}
+.folder-track .folder-scene.open .folder-photo{
+  width:44%;
+  height:49%;
+  top:2%;
+  padding:1.2%;
+  transform:rotate(0);
+}
+.folder-track .folder-scene.open .folder-photo:nth-child(1){left:4%;top:2%;transform:rotate(0)}
+.folder-track .folder-scene.open .folder-photo:nth-child(2){left:52%;top:2%;transform:rotate(0)}
+.folder-track .folder-scene.open .folder-photo img{height:90%;object-fit:contain}
+.folder-track .folder-scene.open .folder-photo small{font-size:clamp(10px,1.25cqi,15px);line-height:1.2;padding:1%}
+@media(max-width:740px){
+  .folder-track{--size:min(54vw,48vh,340px);height:calc(var(--size)*1.48);margin-top:clamp(16px,2.5vh,26px)}
+  .folder-track .folder-scene.open{width:min(96vw,700px)}
+  .folder-track:has(.folder-scene.open){height:min(140vw,800px)}
+  .folder-track .folder-scene.open .folder-note{padding:5% 4%;gap:3%}
+  .folder-track .folder-scene.open .folder-note b{font-size:clamp(10px,2.8cqi,16px)}
+  .folder-track .folder-scene.open .folder-note i{font-size:clamp(10px,3.2cqi,17px);line-height:1.14}
+  .folder-track .folder-scene.open .folder-photo{padding:1.5%}
+  .folder-track .folder-scene.open .folder-photo small{font-size:clamp(9px,2.3cqi,13px)}
+}
+@media(max-width:380px){
+  .folder-track{--size:min(53vw,46vh,300px)}
+  .folder-track .folder-scene.open .folder-note{width:29%;height:40%;padding:5% 3%}
+  .folder-track .folder-scene.open .folder-note:nth-child(1){left:0}
+  .folder-track .folder-scene.open .folder-note:nth-child(2){left:35.5%}
+  .folder-track .folder-scene.open .folder-note:nth-child(3){left:71%}
+  .folder-track .folder-scene.open .folder-note b{font-size:clamp(9px,2.6cqi,13px)}
+  .folder-track .folder-scene.open .folder-note i{font-size:clamp(9px,3cqi,14px)}
+  .folder-track .folder-scene.open .folder-photo{width:46%;height:45%}
+  .folder-track .folder-scene.open .folder-photo:nth-child(1){left:2%}
+  .folder-track .folder-scene.open .folder-photo:nth-child(2){left:52%}
+}
+@media(prefers-reduced-motion:reduce){
+  .folder-track .folder-scene.open{transition:none}
+}
+
 </style><link rel="stylesheet" href="profile.css?v=75a2c31"><link rel="stylesheet" href="toast.css"><script src="toast.js"></script><script src="profile.js?v=75a2c31"></script></head><body class="locked"><div class="campaign-background" aria-hidden="true"></div><section id="entrance" aria-label="Kollectives account"><div class="account-panel">
 <div id="choices"><button type="button" data-mode="signup">Sign up</button><button type="button" data-mode="login">Login</button></div>
 <form id="account-form" hidden><label id="username-label">Username<input name="username" autocomplete="username" pattern="[A-Za-z0-9_]{2,24}" title="Use 2–24 letters, numbers or underscores" maxlength="24"></label><label>Email<input name="email" type="email" required autocomplete="email"></label><label>Password<input name="password" type="password" required></label><button id="authenticate"></button><button type="button" class="account-back">Back</button></form><p role="status" id="account-status"></p></div></section><header><a href="#stories" class="logo" aria-label="Kollectives home"><img src="assets/kollectives-logo.png" alt="Kollectives"></a><nav aria-label="Page navigation"><button type="button" class="route-arrow" id="route-back" aria-label="Back" title="Back">←</button><button type="button" class="route-arrow" id="route-forward" aria-label="Forward" title="Forward">→</button><a href="#profile">My profile</a><button type="button" id="sign-out">Sign out</button></nav></header><main id="main"></main>
