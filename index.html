@@ -615,28 +615,24 @@ body>header nav :is(a,button){white-space:nowrap}
   .folder-track:has(.folder-scene.open){height:calc(var(--size)*1.48)!important}
 }
 
-/* Larger, wider-spaced folder trio on landscape computer screens. */
+/* Larger and more widely spaced desktop folder compositions. */
 @media(min-width:741px) and (orientation:landscape){
-  .folder-track{
-    --size:min(46vw,46vh,620px);
-    height:calc(var(--size)*1.18);
-    margin-top:clamp(8px,1.4vh,16px)
-  }
-  .folder-track .folder-scene[data-place=left]{
-    left:calc(50% - var(--size)*1.05);--scene-scale:.56
-  }
-  .folder-track .folder-scene[data-place=right]{
-    left:calc(50% + var(--size)*1.05);--scene-scale:.56
-  }
+  .folder-track{height:calc(var(--size)*1.08);margin-top:clamp(6px,1vh,12px)}
+}
+@media(min-width:1601px) and (orientation:landscape){
+  .folder-track{--size:min(58vw,57vh,760px)}
+  .folder-track .folder-scene[data-place=left]{left:calc(50% - var(--size)*1.15);--scene-scale:.68}
+  .folder-track .folder-scene[data-place=right]{left:calc(50% + var(--size)*1.15);--scene-scale:.68}
+}
+@media(min-width:1101px) and (max-width:1600px) and (orientation:landscape){
+  .folder-track{--size:min(48vw,54vh,620px)}
+  .folder-track .folder-scene[data-place=left]{left:calc(50% - var(--size)*.98);--scene-scale:.60}
+  .folder-track .folder-scene[data-place=right]{left:calc(50% + var(--size)*.98);--scene-scale:.60}
 }
 @media(min-width:741px) and (max-width:1100px) and (orientation:landscape){
-  .folder-track{--size:min(43vw,44vh,450px)}
-  .folder-track .folder-scene[data-place=left]{
-    left:calc(50% - var(--size)*.88);--scene-scale:.5
-  }
-  .folder-track .folder-scene[data-place=right]{
-    left:calc(50% + var(--size)*.88);--scene-scale:.5
-  }
+  .folder-track{--size:min(42vw,46vh,440px)}
+  .folder-track .folder-scene[data-place=left]{left:calc(50% - var(--size)*.86);--scene-scale:.54}
+  .folder-track .folder-scene[data-place=right]{left:calc(50% + var(--size)*.86);--scene-scale:.54}
 }
 </style><link rel="stylesheet" href="profile.css?v=75a2c31"><link rel="stylesheet" href="toast.css"><script src="toast.js"></script><script src="profile.js?v=75a2c31"></script></head><body class="locked"><div class="campaign-background" aria-hidden="true"></div><section id="entrance" aria-label="Kollectives account"><div class="account-panel">
 <div id="choices"><button type="button" data-mode="signup">Sign up</button><button type="button" data-mode="login">Login</button></div>
