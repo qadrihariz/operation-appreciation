@@ -240,6 +240,23 @@ body { isolation:isolate; background:#fff1dd; }
 #entrance::before,#entrance::after { content:none; }
 footer { background:#fff5e6dc; }
 .attachment{display:grid;gap:7px;margin:10px 0;font:400 15px/1.3 var(--heading)}.attachment input{max-width:100%;font:inherit}.attachment .attachment-preview{max-height:150px;object-fit:contain}.attachment button{justify-self:start}.attachment [hidden]{display:none}.reader .copy img{object-fit:contain;max-height:50svh}
+main:has(.folder-home){max-width:1500px;padding-inline:0;overflow:clip}
+.folder-track{position:relative;width:100%;--size:min(41vw,56vh,510px);height:calc(var(--size)*1.16);touch-action:pan-y;user-select:none}
+.folder-track .folder-scene{width:var(--size);position:absolute;left:50%;bottom:0;transition:transform .48s ease;transform:translateX(-50%);z-index:2}
+.folder-scene[data-place=left]{transform:translateX(-142%) scale(.72);z-index:1}
+.folder-scene[data-place=right]{transform:translateX(42%) scale(.72);z-index:1}
+.folder-track .folder-note[hidden]{display:none}
+.folder-track .folder-note{--w:30%}
+.folder-track .folder-photo img{height:90%}
+.folder-photo small{display:flex;justify-content:space-between;font:500 2cqw var(--heading)}
+.folder-note iframe{display:block;width:100%;aspect-ratio:478/158;border:0;pointer-events:none}
+.folder-note progress{width:100%;accent-color:#d17a45}
+.slide-dots{display:flex;justify-content:center}
+.slide-dots button{width:34px;height:36px;border:0;background:transparent;cursor:pointer}
+.slide-dots button:after{content:'';display:block;margin:auto;width:7px;height:7px;border-radius:50%;background:#45352655}
+.slide-dots [aria-current=true]:after{background:#453526}
+@media(max-width:650px){.folder-track{--size:min(87vw,62vh)}.folder-scene[data-place=left]{transform:translateX(-115%) scale(.66)}.folder-scene[data-place=right]{transform:translateX(15%) scale(.66)}.slide-heading{padding-inline:15px}}
+@media(prefers-reduced-motion:reduce){.folder-track .folder-scene{transition:none}}
 </style><link rel="stylesheet" href="profile.css?v=75a2c31"><link rel="stylesheet" href="toast.css"><script src="toast.js"></script><script src="profile.js?v=75a2c31"></script></head><body class="locked"><div class="campaign-background" aria-hidden="true"></div><section id="entrance" aria-label="Operation Appreciation account"><div class="account-panel">
 <div id="choices"><button type="button" data-mode="signup">Sign up</button><button type="button" data-mode="login">Login</button></div>
 <form id="account-form" hidden><label id="username-label">Username<input name="username" autocomplete="username" pattern="[A-Za-z0-9_]{2,24}" title="Use 2–24 letters, numbers or underscores" maxlength="24"></label><label>Email<input name="email" type="email" required autocomplete="email"></label><label>Password<input name="password" type="password" required></label><button id="authenticate"></button><button type="button" class="account-back">Back</button></form><p role="status" id="account-status"></p></div></section><header><a href="#stories" class="logo"><span aria-hidden="true" class="face">☺</span><span>Operation <br>Appreciation</span></a><nav aria-label="Page navigation"><button type="button" class="route-arrow" id="route-back" aria-label="Back" title="Back">←</button><button type="button" class="route-arrow" id="route-forward" aria-label="Forward" title="Forward">→</button><a href="#profile">My profile</a><button type="button" id="sign-out">Sign out</button></nav></header><main id="main"></main>
@@ -257,24 +274,81 @@ function print(id,label){return '<div class="print">'+photo(entries[id][3])+'<b>
 
 const paper=['var(--pink)','var(--coral)','linear-gradient(110deg,#ffc568,#ff9270)','var(--coral)','linear-gradient(110deg,#ffd178,#ffa174)','var(--sunset)'];
 const noteInk=['var(--plum)','var(--aubergine)','var(--aubergine)','var(--aubergine)','var(--aubergine)','var(--plum)'];
-let folderOpen=false;
+const homeSlides=[
+ ['Community Blog','Community stories.','Little moments of kindness on Singapore’s buses and trains.'],
+ ['Workers Spotlight','Workers spotlight.','Celebrating the people behind our everyday journeys.'],
+ ['My Profile','My profile.','Every little moment makes a difference.']
+];
 function home(){
- const portraits=[['mei','Mei',3,19,12,-12,-19,-25,-14],['ravi','Ravi',1,50,16,11,12,-28,12]];
- const placement=(x,y,tilt,dx,dy,fan)=>'--x:'+x+'%;--y:'+y+'%;--tilt:'+tilt+'deg;--dx:'+dx+'%;--dy:'+dy+'%;--fan:'+fan+'deg';
- const photos=portraits.map(([key,name,image,...pose])=>
-  '<a class="folder-card folder-photo" href="#'+key+'" aria-label="Worker spotlight: Meet '+name+'" style="'+placement(...pose)+'"><div class="card-face">'+photo(image)+'</div></a>').join('');
- const blogPose=placement(36,35,4,1,-35,1);
- const cards='<a class="folder-card folder-note" href="#blog" style="'+blogPose+'"><b>Community blog</b><i>Read and share notes</i></a>';
  const rear='<svg class="folder-glass" viewBox="0 0 960 1050" aria-hidden="true"><defs><linearGradient id="rear" x2=".8" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#a4a5a2" stop-opacity=".26"/></linearGradient><filter id="ground" x="-40%" width="180%" y="-200%" height="500%"><feGaussianBlur stdDeviation="13"/></filter></defs><ellipse cx="463" cy="914" rx="234" ry="17" transform="rotate(20 463 914)" fill="#766349" opacity=".21" filter="url(#ground)"/><path d="M226 698 L290 233 Q293 207 320 215 L816 394 Q861 407 853 461 L743 927 Q736 965 691 976 L252 784 Q216 765 226 698Z" fill="url(#rear)" stroke="#a8a49f" stroke-width="4" stroke-opacity=".55"/><path d="M817 397 Q856 410 849 460 L738 925 Q730 959 695 970" fill="none" stroke="#fff" stroke-width="5" opacity=".73"/></svg>';
  const rim='M131 407 Q124 376 149 383 L286 414 Q302 417 314 436 L351 487 Q360 500 377 504 L618 562 Q673 574 681 613 L698 936 Q701 983 669 968 L252 790 Q219 775 211 744 Z';
  const front='<svg class="folder-glass folder-front-glass" viewBox="0 0 960 1050" aria-hidden="true"><defs><linearGradient id="sleeve" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".46"/><stop offset=".42" stop-color="#e9e9e5" stop-opacity=".36"/><stop offset=".77" stop-color="#e1e2df" stop-opacity=".52"/><stop offset="1" stop-color="#c6c8c4" stop-opacity=".55"/></linearGradient></defs><path d="'+rim+'" transform="translate(3 5)" fill="none" stroke="#8f918b" stroke-width="7" opacity=".35"/><path d="'+rim+'" class="sleeve-surface" fill="url(#sleeve)" stroke="#d2cfc9" stroke-width="7"/><path d="'+rim+'" fill="none" stroke="#fff" stroke-width="3.5" stroke-opacity=".86"/></svg>';
- return '<section class="folder-home"><div><h1>Community stories.</h1><p>Little moments of kindness on Singapore’s buses and trains.</p></div><div class="folder-scene">'+rear+'<button type="button" class="folder-toggle" aria-controls="folder-items"></button><div class="folder-items" id="folder-items">'+photos+cards+'</div>'+front+'</div></section>';
+
+ const pose=(x,y,tilt,dx,dy)=>'--x:'+x+'%;--y:'+y+'%;--tilt:'+tilt+'deg;--dx:'+dx+'%;--dy:'+dy+'%;--fan:'+tilt/2+'deg';
+ const poses=[pose(18,22,-13,-35,-43),pose(36,32,3,0,-28),pose(55,23,14,34,-46)];
+ const note=(slot,href,title,body,extra='')=>'<a class="folder-card folder-note" href="'+href+'" style="'+poses[slot]+'" '+extra+'><b>'+title+'</b>'+body+'</a>';
+ const blog=note(0,'#blog','','<i></i>','hidden data-sample')+note(1,'#blog','Community Blog','<i>Read and share notes</i>')+note(2,'#blog','','<i></i>','hidden data-sample');
+ const workers=['mei','ravi'].map((key,i)=>'<a class="folder-card folder-photo" href="#'+key+'" style="'+pose(i?50:19,i?16:12,i?11:-12,i?12:-19,-28)+'"><div class="card-face">'+photo(i?1:3)+'<small>'+(i?'December':'November')+' <span>Spotlight</span></small></div></a>').join('');
+ const profile=note(0,'#profile-task','My Task','<i data-task></i><progress hidden></progress>')+note(1,'#profile-bracelet','My Bracelet','<iframe scrolling="no" tabindex="-1" aria-hidden="true" title="Bracelet preview" src="bracelet.html"></iframe><i data-count></i>')+note(2,'#profile-moments','Your Little Moments','<i data-moment></i>');
+ const folders=[blog,workers,profile].map((items,i)=>'<div class="folder-scene" data-slide="'+i+'">'+(rear+'<button class="folder-toggle"></button><div class="folder-items" inert>'+items+'</div>'+front).replace(/\b(rear|ground|sleeve)(?=["\)])/g,'$1-'+i)+'</div>').join('');
+ return '<section class="folder-home"><div class="slide-heading" aria-live="polite"><h1></h1><p></p></div><div class="folder-track">'+folders+'</div><div class="slide-dots">'+homeSlides.map(slide=>'<button aria-label="'+slide[0]+'"></button>').join('')+'</div></section>';
 }
 function mountFolder(){
- const scene=document.querySelector('.folder-scene');if(!scene)return;
- const toggle=scene.querySelector('.folder-toggle'),items=scene.querySelector('.folder-items');
- function sync(){scene.classList.toggle('open',folderOpen);items.inert=!folderOpen;toggle.setAttribute('aria-expanded',String(folderOpen));toggle.setAttribute('aria-label',folderOpen?'Close folder':'Open folder');toggle.title=toggle.getAttribute('aria-label')}
- toggle.onclick=()=>{folderOpen=!folderOpen;sync()};scene.querySelector('.sleeve-surface').onclick=()=>toggle.click();sync();
+ const root=document.querySelector('.folder-home');if(!root)return;
+ const track=root.querySelector('.folder-track'), scenes=[...track.children], dots=[...root.querySelector('.slide-dots').children];
+ let active=0,open=false,gesture=null,blockClick=false;
+ function show(index,expanded=false){
+  active=(index+3)%3;open=expanded;
+  scenes.forEach((scene,i)=>{
+   const delta=(i-active+3)%3;
+   scene.dataset.place=['centre','right','left'][delta];
+   scene.classList.toggle('open',!delta&&open);
+   scene.querySelector('.folder-items').inert=!!delta||!open;
+   const button=scene.querySelector('button');
+   button.setAttribute('aria-label',(delta?'Centre ':open?'Close ':'Open ')+homeSlides[i][0]);
+   button.setAttribute('aria-expanded',String(!delta&&open));
+   dots[i].setAttribute('aria-current',String(!delta));
+  });
+  const heading=root.querySelector('.slide-heading');
+  if(heading.firstChild.textContent!==homeSlides[active][1]){
+   heading.firstChild.textContent=homeSlides[active][1];heading.lastChild.textContent=homeSlides[active][2];
+   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)heading.animate([{opacity:.4},{opacity:1}],220);
+  }
+ }
+ dots.forEach((dot,i)=>dot.onclick=()=>show(i));
+ track.onclick=e=>{
+  if(blockClick){e.preventDefault();return}
+  const scene=e.target.closest('.folder-scene');if(!scene||e.target.closest('a'))return;
+  const i=scenes.indexOf(scene);show(i,i===active&&!open);
+ };
+ track.ondragstart=e=>e.preventDefault();
+ track.onpointerdown=e=>{if(e.isPrimary&&e.button===0){blockClick=false;gesture={x:e.clientX,y:e.clientY,id:e.pointerId}}};
+ track.onpointermove=e=>{if(gesture?.id===e.pointerId&&Math.abs(e.clientX-gesture.x)>12&&Math.abs(e.clientX-gesture.x)>Math.abs(e.clientY-gesture.y)){track.setPointerCapture(e.pointerId);blockClick=true}};
+ track.onpointercancel=()=>{gesture=null};
+ track.onpointerup=e=>{if(gesture?.id!==e.pointerId)return;const dx=e.clientX-gesture.x;if(Math.abs(dx)>32&&Math.abs(dx)>Math.abs(e.clientY-gesture.y)){blockClick=true;show(active-Math.sign(dx))}gesture=null};
+ track.addEventListener('click',e=>{if(blockClick&&e.detail){e.preventDefault();e.stopImmediatePropagation();blockClick=false}},true);
+ show(0);
+ const controller=new AbortController(),signal=controller.signal;
+ releaseWall=()=>{controller.abort();releaseWall=()=>{}};
+ async function read(path,method='GET'){
+  const session=await currentSession();if(!session)throw Error();
+  const res=await fetch(projectUrl+'/rest/v1/'+path,{method,signal,headers:{apikey:publicKey,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:method==='POST'?'{}':undefined,cache:'no-store'});
+  if(!res.ok)throw Error();return res.json();
+ }
+ read('community_notes?select=id,message&hidden=eq.false&order=created_at.desc&limit=500').then(rows=>{
+  const pool=rows.filter(n=>n.message?.trim());
+  for(const card of root.querySelectorAll('[data-sample]')){if(!pool.length)break;const [n]=pool.splice(Math.floor(Math.random()*pool.length),1);card.querySelector('i').textContent=n.message;card.hidden=false}
+ }).catch(()=>{});
+ const frame=root.querySelector('iframe');let slots=[];
+ const sync=()=>frame.contentWindow?.postMessage({type:'charm-state',slots},location.origin);
+ frame.addEventListener('load',sync,{signal});
+ read('rpc/oa_my_profile','POST').then(data=>{
+  const tasks=data.tasks||[],task=tasks.find(t=>!t.earned)||tasks[0];
+  slots=tasks.filter(t=>t.earned).map(t=>t.slot);sync();
+  root.querySelector('[data-count]').textContent=(slots.length+1)+' / 18 charms';
+  root.querySelector('[data-moment]').textContent=data.notes?.[0]?.message||'No notes yet';
+  if(task){const count=Math.min(task.goal,data.streak);root.querySelector('[data-task]').textContent='Day '+count+' of '+task.goal;const bar=root.querySelector('progress');bar.max=task.goal;bar.value=count;bar.hidden=false}
+ }).catch(()=>{if(!signal.aborted)root.querySelector('[data-task]').textContent='Preview unavailable'});
 }
 function collection(key){return '<h1>'+groups[key]+'</h1><small>Fictional sample collection</small><div class="collection">'+Object.entries(entries).filter(([,e])=>e[0]===key).map(([id,[,title,meta,n,lead]])=>'<a class="card" href="#'+id+'">'+photo(n)+'<small>'+meta+'</small><h2>'+title+'</h2><p>'+lead+'</p><b>Read story ↗</b></a>').join('')+'</div>'}
 function detail([group,title,meta,n,lead,body]){return '<article><a href="#'+group+'" class="back">Browse '+groups[group].toLowerCase()+'</a><h1>'+title+'</h1><small>'+meta+' · Fictional sample</small><p>'+photo(n)+'</p><p>'+lead+'</p><p>'+body+'</p></article>'}
@@ -631,7 +705,8 @@ function render(event){
  releaseWall();
 
  const key=location.hash.slice(1);
- if(key==='profile'){mountProfile();updateRouteArrows();document.title='My profile · Operation Appreciation';if(event){window.scrollTo(0,0);const title=document.querySelector('main h1');title.tabIndex=-1;title.focus({preventScroll:true})}return}
+ const sectionSelector={'profile-task':'.tasks','profile-bracelet':'iframe','profile-moments':'.archive'}[key];
+ if(key==='profile'||typeof sectionSelector==='string'){mountProfile();updateRouteArrows();document.title='My profile · Operation Appreciation';if(event){window.scrollTo(0,0);const title=document.querySelector('main h1');title.tabIndex=-1;title.focus({preventScroll:true})}if(typeof sectionSelector==='string'){const view=document.querySelector('.profile-view');const section=view.querySelector(sectionSelector).closest('section');const scroll=()=>{if(view.isConnected)section.scrollIntoView({block:'start'})};const observer=new MutationObserver(()=>{observer.disconnect();requestAnimationFrame(scroll)});observer.observe(view.querySelector('.tasks'),{childList:true});requestAnimationFrame(scroll)}return}
  const entry=Object.hasOwn(entries,key)?entries[key]:null;
  const group=/^(?:post-(?:[1-9]|1[0-2])|seat|rain|first)$/.test(key)?'blog':entry?entry[0]:Object.hasOwn(groups,key)?key:'scrapbook';
  document.querySelector('main').innerHTML=group==="blog"?blogWall():entry&&group==="workers"?workerGallery(entry):entry?detail(entry):group==='scrapbook'?home():collection(group);
