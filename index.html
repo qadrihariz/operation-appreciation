@@ -429,6 +429,7 @@ main:has(.scene-home){padding:0;overflow:hidden;overflow:clip}
  transform:translate(-50%,-50%);will-change:transform;cursor:pointer
 }
 .scene-link img{display:block;width:100%;height:auto;pointer-events:none}
+.scene-link .scene-soft{position:absolute;top:0;left:0;opacity:0}
 .scene-link:last-child{width:calc(var(--size)*1.15)}
 .scene-track.dragging,.scene-track.dragging .scene-link{cursor:grabbing}
 .scene-home .slide-dots{margin-top:clamp(10px,2vh,24px)}
@@ -483,7 +484,8 @@ function home(){
  const links=destinations.map(([asset,url,alt])=>
   '<a class="scene-link" draggable="false" href="'+url+'">'+
   '<picture><source media="(max-width: 740px)" srcset="scenes/'+asset+'-768.webp">'+
-  '<img draggable="false" width="1440" height="1080" alt="'+alt+'" src="scenes/'+asset+'-1440.webp"></picture></a>'
+  '<img draggable="false" width="1440" height="1080" alt="'+alt+'" src="scenes/'+asset+'-1440.webp"></picture>'+
+  '<img class="scene-soft" alt="" draggable="false" width="384" height="288" src="scenes/'+asset+'-soft.webp"></a>'
  ).join('');
  const dots=homeSlides.map(([label])=>'<button type="button" aria-label="'+label+'"></button>').join('');
  return '<section class="scene-home" aria-label="Kollectives" aria-roledescription="carousel">'+
@@ -499,6 +501,8 @@ function mountScenes(){
  let active=-1,gesture=null,blockClick=false;
  let position=lastScene,target=lastScene,speed=0,orbitFrame=0,flight=null,wheelTimer=0,wheelStart=0;
 
+ // Both focus levels stay mounted. Blend them by orbit depth without filtering live images.
+ const layers=scenes.map(scene=>[...scene.querySelectorAll('img')]);
  const captions=[...root.querySelectorAll('.slide-heading > *')].map((line,k)=>
   homeSlides.map(slide=>{
    const span=document.createElement('span');
@@ -519,13 +523,18 @@ function mountScenes(){
   trackWidth=track.clientWidth;
   const compact=size>trackWidth*.6;
   radius=Math.min(trackWidth*.55,size*(compact ? .77 : 1.04));
-  shrink=compact ? .385 : .32;
+  shrink=compact ? .40 : .35;
  }
  // Depth is part of the transform. Never reorder layers or swap captions mid-swipe.
  function paint(){
   scenes.forEach((scene,i)=>{
    const theta=(i-position)*2*Math.PI/count;
    const z=Math.cos(theta),depth=1-z;
+   const t=Math.max(0,Math.min(1,(depth-.35)/.80));
+   const blur=t*t*(3-2*t);
+   const [sharp,soft]=layers[i];
+   sharp.style.opacity=Math.min(1,1.5*(1-blur));
+   soft.style.opacity=Math.min(1,1.5*blur);
    const x=radius*Math.sin(theta),y=-.095*size*depth;
    scene.style.transform='translate(-50%,-50%) translate3d('+x+'px,'+y+'px,'+(10*z)+'px) scale('+(1-shrink*depth)+')';
   });
@@ -689,9 +698,13 @@ function mountScenes(){
   stopWheel();stopFlight();settle();
  },{signal});
  // Warm the existing images once. No asset changes or image processing during motion.
- const images=scenes.map(scene=>scene.querySelector('img'));
+ const images=layers.flat();
  Promise.all(images.map(img=>img.decode().catch(()=>{}))).then(()=>{
-  if(!signal.aborted)track.dataset.ready='true';
+  if(signal.aborted)return;
+  layers.forEach(([sharp,soft])=>{
+   if(!soft.naturalWidth)sharp.style.setProperty('opacity','1','important');
+  });
+  track.dataset.ready='true';
  });
 }
 function collection(key){return '<h1>'+groups[key]+'</h1><small>Fictional sample collection</small><div class="collection">'+Object.entries(entries).filter(([,e])=>e[0]===key).map(([id,[,title,meta,n,lead]])=>'<a class="card" href="#'+id+'">'+photo(n)+'<small>'+meta+'</small><h2>'+title+'</h2><p>'+lead+'</p><b>Read story ↗</b></a>').join('')+'</div>'}
