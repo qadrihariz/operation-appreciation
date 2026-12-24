@@ -670,7 +670,7 @@ body>header nav :is(a,button){white-space:nowrap}
 .folder-preview{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 .folder-scene.live>.folder-preview,.folder-scene.flat:not(.live)>.folder-glass{display:none}
 /* Each folder travels around the same ellipse. Keep its layout anchor fixed. */
-.folder-home .folder-track{--radius:.785;--shrink:.38;cursor:grab;touch-action:pan-y pinch-zoom}
+.folder-home .folder-track{isolation:auto;transform-style:preserve-3d;-webkit-tap-highlight-color:transparent;--radius:.785;--shrink:.38;cursor:grab;touch-action:pan-y pinch-zoom}
 @media(min-width:741px) and (orientation:landscape){
  .folder-home .folder-track{--radius:.993;--shrink:.307}
 }
@@ -681,7 +681,7 @@ body>header nav :is(a,button){white-space:nowrap}
  .folder-home .folder-track{--radius:1.328;--shrink:.213}
 }
 .folder-home .folder-track .folder-scene{
- left:50%;transition:none;will-change:transform,opacity;contain:layout style;
+ left:50%;z-index:auto;transition:none;will-change:transform,opacity;contain:layout style;
 }
 .folder-track.dragging,.folder-track.dragging *{cursor:grabbing}
 .slide-heading :is(h1,p){display:grid}
@@ -910,35 +910,28 @@ function mountFolder(){
   radius=size*Number(css.getPropertyValue('--radius'));
   shrink=Number(css.getPropertyValue('--shrink'));
  }
- // Use the same geometry for a pointer drag and compositor keyframes.
- function pose(i,p){
-  const theta=(i-p)*2*Math.PI/count;
-  const depth=1-Math.cos(theta);
-  const x=radius*Math.sin(theta),y=-.095*size*depth;
-  return {transform:'translate(-50%,-50%) translate3d('+x.toFixed(3)+'px,'+y.toFixed(3)+'px,0) scale('+(1-shrink*depth).toFixed(5)+')',
-   opacity:1-.16*depth};
- }
- function highlight(p){
-  const nearest=wrap(Math.round(p));
-  if(nearest===active)return;
-  select(nearest,false);
-  scenes.forEach((scene,i)=>scene.style.zIndex=i===nearest?'3':'1');
- }
+ // Depth is part of the transform. Never reorder layers or swap captions mid-swipe.
  function paint(){
-  highlight(position);
-  scenes.forEach((scene,i)=>Object.assign(scene.style,pose(i,position)));
+  scenes.forEach((scene,i)=>{
+   const theta=(i-position)*2*Math.PI/count;
+   const z=Math.cos(theta),depth=1-z;
+   const x=radius*Math.sin(theta),y=-.095*size*depth;
+   scene.style.transform='translate(-50%,-50%) translate3d('+x+'px,'+y+'px,'+(10*z)+'px) scale('+(1-shrink*depth)+')';
+   scene.style.opacity=1-.16*depth;
+  });
  }
  function requestPaint(){
   if(!orbitFrame&&!reduced.matches)orbitFrame=requestAnimationFrame(()=>{orbitFrame=0;paint()});
  }
- function stopFlight(completed=false){
+ function stopFlight(){
   cancelAnimationFrame(orbitFrame);orbitFrame=0;
-  if(!flight)return;
-  const f=flight;flight=null;
-  clearTimeout(f.timer);
-  position=completed?target:f.at(Math.min(1,(f.animations[0]?.currentTime||0)/f.duration));
-  if(!signal.aborted)paint();
-  f.animations.forEach(animation=>animation.cancel());
+  flight=null;
+ }
+ function settle(){
+  flight=null;orbitFrame=0;
+  position=target=wrap(target);
+  paint();
+  select(target,false);
  }
  function glide(to,velocity=0){
   stopFlight();
@@ -946,39 +939,22 @@ function mountFolder(){
   if(Math.abs(to-position)>1.8)to=Math.round(position)+Math.sign(to-position);
   target=to;
   const start=position,distance=to-start;
-  if(reduced.matches||Math.abs(distance)<.001){position=to;paint();return}
-  const duration=Math.min(650,240+340*Math.abs(distance));
-  // Match release velocity and ease to zero, without overshooting the target.
+  if(reduced.matches||Math.abs(distance)<.001){settle();return}
+  const duration=Math.min(610,180+340*Math.abs(distance));
   const slope=Math.max(0,Math.min(2.5,velocity*duration/(1000*distance)));
-  const at=u=>start+distance*(u*u*(3-2*u)+slope*u*(1-u)*(1-u));
-  if(!track.animate){
-   const began=performance.now();
-   function step(now){
-    const u=Math.max(0,Math.min(1,(now-began)/duration));
-    position=at(u);paint();orbitFrame=u<1?requestAnimationFrame(step):0;
-   }
-   orbitFrame=requestAnimationFrame(step);return;
+  // Continue from the last pointer position without constructing keyframes on release.
+  const run=flight={last:performance.now(),elapsed:0};
+  function step(now){
+   if(flight!==run)return;
+   run.elapsed+=Math.min(40,Math.max(0,now-run.last));
+   run.last=now;
+   if(run.elapsed>=duration){settle();return}
+   const u=run.elapsed/duration;
+   position=start+distance*(u*u*(3-2*u)+slope*u*(1-u)*(1-u));
+   paint();
+   orbitFrame=requestAnimationFrame(step);
   }
-  // The browser interpolates all frames. JS only handles selection and completion.
-  const steps=Math.max(12,Math.ceil(36*Math.abs(distance)));
-  const points=Array.from({length:steps+1},(_,k)=>at(k/steps));
-  const animations=scenes.map((scene,i)=>scene.animate(points.map(p=>pose(i,p)),{duration,fill:'both'}));
-  const f=flight={at,duration,animations,timer:0};
-  let previous=Math.round(start);
-  const changes=[];
-  points.forEach((p,k)=>{
-   if(Math.round(p)!==previous){changes.push(k);previous=Math.round(p)}
-  });
-  function schedule(){
-   if(!changes.length||flight!==f)return;
-   const k=changes.shift();
-   f.timer=setTimeout(()=>{
-    if(flight!==f)return;
-    highlight(points[k]);schedule();
-   },Math.max(0,duration*k/steps-(animations[0].currentTime||0)));
-  }
-  schedule();
-  animations[0].onfinish=()=>{if(flight===f)stopFlight(true)};
+  orbitFrame=requestAnimationFrame(step);
  }
  function stopWheel(){clearTimeout(wheelTimer);wheelTimer=0}
  function centre(i){
@@ -1021,8 +997,8 @@ function mountFolder(){
   const scene=e.target.closest('.folder-scene');
   if(!scene||e.target.closest('a'))return;
   const i=scenes.indexOf(scene);
-  if(flight&&i===active&&wrap(target)===i)stopFlight();
-  if(i===active&&wrap(target)===i&&!wheelTimer){
+  if(flight&&wrap(target)===i&&Math.abs(target-position)<.1){stopFlight();settle()}
+  if(!flight&&i===active&&wrap(target)===i&&!wheelTimer){
    toggleFolder(scene,i);
   }else centre(i);
  };
@@ -1113,7 +1089,7 @@ function mountFolder(){
    glide(Math.abs(travel)>.13&&Math.abs(travel)<.5?wheelStart+Math.sign(travel):Math.round(position));
   },90);
  },{passive:false});
- measure();paint();
+ measure();settle();
  function resizeOrbit(){
   const previous=[radius,size,shrink];
   measure();
