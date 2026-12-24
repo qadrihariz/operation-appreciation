@@ -187,32 +187,12 @@ body:has(.wallhead) > header { padding-block: 6px; }
   }
 }
 
-main:has(.folder-home){max-width:640px;margin:auto;padding:clamp(14px,2vw,26px) 20px 38px}
-.folder-home{display:flex;flex-direction:column;align-items:center;text-align:center}
-.folder-home h1{font-size:clamp(42px,6vw,67px);line-height:1;margin:0;letter-spacing:-.055em}
-.folder-home p{margin:8px auto 0;font:italic 100 clamp(19px,2.3vw,25px)/1.3 var(--body)}
-.folder-scene{position:relative;width:min(100%,clamp(350px,60vh,560px));aspect-ratio:960/1050;isolation:isolate;container-type:inline-size}
-.folder-glass,.folder-toggle,.folder-items{position:absolute;inset:0;width:100%;height:100%}
-.folder-glass{pointer-events:none;overflow:visible}
-.folder-front-glass{z-index:4}.sleeve-surface{pointer-events:visiblePainted;cursor:pointer}
-.folder-toggle{z-index:1;border:0;background:transparent;border-radius:12%;cursor:pointer}
-.folder-toggle:focus-visible{outline:3px solid var(--forest);outline-offset:2px}
-.folder-items{pointer-events:none;z-index:2}
-.folder-card{position:absolute;display:block;pointer-events:none;top:var(--y);left:var(--x);width:var(--w);height:var(--h);transform:translate(0,0) rotate(var(--tilt));transition:transform .48s cubic-bezier(.2,.78,.2,1);text-align:left}
-.folder-scene.open .folder-card{pointer-events:auto;transform:translate(var(--dx),var(--dy)) rotate(var(--fan))}
-.folder-card:focus-visible{outline:3px solid var(--forest);outline-offset:2px}
-.folder-card .card-face{height:100%;box-sizing:border-box;transition:transform .18s ease}
-.folder-photo{--w:36%;--h:42%;padding:1%;background:#fff9e9;border:1px solid #e2d5c1;box-shadow:-3px -3px #eee5d4,0 4px 6px #58483438}
-.folder-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 33%}
-.folder-note{--w:27%;--h:32%;z-index:1;color:#411f21;background:linear-gradient(135deg,#ffd077,#ffb365 58%,#ffa374);border:1px solid #ffe2ba;border-radius:12%;box-shadow:0 4px 7px #67452729;padding:3% 2.2%}
-.folder-note b{font:400 clamp(10px,2.7cqw,15px)/1.1 var(--heading)}
-.folder-note i{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:6%;font:italic 100 clamp(14px,4.1cqw,23px)/1.14 var(--body)}
-@media(hover:hover){.open .folder-card:hover .card-face{transform:translateY(-2%)}}
-@media(prefers-reduced-motion:reduce){.folder-card,.folder-card .card-face{transition:none}}
+.scene-home{display:flex;flex-direction:column;align-items:center;text-align:center}
+.scene-home h1{font-size:clamp(42px,6vw,67px);line-height:1;margin:0;letter-spacing:-.055em}
+.scene-home p{margin:8px auto 0;font:italic 100 clamp(19px,2.3vw,25px)/1.3 var(--body)}
 nav .route-arrow{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid #71594b;background:#fff4df;color:var(--forest);font:24px/1 Arial;cursor:pointer}
 nav .route-arrow:disabled{opacity:.4;cursor:default}
 @media(max-width:740px){header nav:has(.route-arrow){width:auto;flex-wrap:nowrap}header:has(.route-arrow){justify-content:space-between}}
-@media(prefers-reduced-motion:reduce){.folder-card .card-face{transition:none}.folder-card:is(:hover,:focus-visible,.lifting) .card-face{transform:none}}
 
 /* One stationary wash behind all four screens. */
 body { isolation:isolate; background:#fff1dd; }
@@ -239,55 +219,10 @@ body { isolation:isolate; background:#fff1dd; }
 #entrance,.wall,.portraits,.portraits article,.gallery-head,.gallery-foot { background:transparent; }
 #entrance::before,#entrance::after { content:none; }
 footer { background:#fff5e6dc; }
-.attachment{display:grid;gap:7px;margin:10px 0;font:400 15px/1.3 var(--heading)}.attachment input{max-width:100%;font:inherit}.attachment .attachment-preview{max-height:150px;object-fit:contain}.attachment button{justify-self:start}.attachment [hidden]{display:none}.reader .copy img{object-fit:contain;max-height:50svh}
-main:has(.folder-home){max-width:1500px;padding-inline:0;overflow:clip}
-.folder-track{position:relative;width:100%;--size:min(41vw,56vh,510px);height:calc(var(--size)*1.16);touch-action:pan-y;user-select:none;isolation:isolate}
-.folder-track .folder-scene{width:var(--size);position:absolute;left:50%;bottom:0;transform-origin:50% 82%;backface-visibility:hidden;will-change:transform;transition:transform .82s cubic-bezier(.22,.72,.18,1),opacity .82s cubic-bezier(.22,.72,.18,1);transform:translateX(-50%) translateZ(45px);z-index:2}
-
-
-.folder-track .folder-note[hidden]{display:none}
-.folder-track .folder-note{--w:43%;--h:40%}
-.folder-track .folder-note:nth-child(1),.folder-track .folder-note:nth-child(3){z-index:1}
-.folder-track .folder-note:nth-child(2){z-index:3}
-
-.folder-track .folder-photo img{height:90%}
-.folder-photo small{display:flex;justify-content:space-between;font:500 2cqw var(--heading)}
-.folder-note iframe{display:block;width:100%;aspect-ratio:478/158;border:0;pointer-events:none}
-.folder-note progress{width:100%;accent-color:#d17a45}
-/* Keep each preview card's typography and contents tied to that card's own width. */
-.folder-track .folder-note{container-type:inline-size;overflow:hidden;box-sizing:border-box;padding:5% 4%;display:flex;flex-direction:column;gap:3%;min-width:0}
-.folder-track .folder-note b{display:block;max-width:100%;font:400 clamp(8px,8cqi,15px)/1.12 var(--heading);overflow-wrap:anywhere}
-.folder-track .folder-note i{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;max-width:100%;margin:3% 0 0;font:italic 100 clamp(9px,10cqi,20px)/1.08 var(--body);overflow-wrap:anywhere}
-.folder-track .folder-note[data-sample] i,.folder-track .folder-note [data-moment]{-webkit-line-clamp:2}
-.folder-track .folder-note[data-task],.folder-track .folder-note[data-moment]{min-height:0}
-.folder-track .folder-note progress{display:block;flex:0 0 auto;height:5cqi;max-height:8px;margin-top:3%;border-radius:99px}
-.folder-track .folder-note iframe{flex:0 0 auto;max-height:30%;height:auto;aspect-ratio:478/158;object-fit:contain}
-.folder-track .folder-note [data-count]{display:block;flex:0 0 auto;font:italic 100 clamp(8px,8cqi,15px)/1.05 var(--body);overflow-wrap:anywhere}
-.folder-track .folder-note [data-moment]{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-.folder-track .folder-note[data-sample]{-webkit-line-clamp:2}
-.folder-track .folder-photo small{font-size:clamp(7px,2.1cqi,11px);line-height:1.1}
-@media(max-width:650px){
- .folder-track{--size:min(58vw,62vh)}
- 
- 
- .folder-track .folder-note{padding:5% 4%;gap:2%}
- .folder-track .folder-note b{font-size:clamp(10px,8cqi,12px);line-height:1.08}
- .folder-track .folder-note i{font-size:clamp(10px,10cqi,15px);line-height:1.06}
- .folder-track .folder-note progress{height:5cqi;max-height:6px}
-}
-
 .slide-dots{display:flex;justify-content:center}
 .slide-dots button{width:34px;height:36px;border:0;background:transparent;cursor:pointer}
 .slide-dots button:after{content:'';display:block;margin:auto;width:7px;height:7px;border-radius:50%;background:#45352655}
 .slide-dots [aria-current=true]:after{background:#453526}
-@media(max-width:650px){.folder-track{--size:min(49vw,62vh)}.slide-heading{padding-inline:15px}}
-@media(prefers-reduced-motion:reduce){.folder-track .folder-scene{transition:none}}
-/* Opening the folder only repositions and fans out the existing notes. */
-.folder-scene.open .folder-note:nth-child(1){left:-6%;top:15%;transform-origin:center center;transform:rotate(-23deg);z-index:1}
-.folder-scene.open .folder-note:nth-child(2){left:28.5%;top:7%;transform-origin:center center;transform:rotate(0);z-index:3}
-.folder-scene.open .folder-note:nth-child(3){left:63.5%;top:15%;transform-origin:center center;transform:rotate(23deg);z-index:1}
-.folder-scene.open .folder-note{transition:left .48s cubic-bezier(.2,.78,.2,1),top .48s cubic-bezier(.2,.78,.2,1),transform .48s cubic-bezier(.2,.78,.2,1)}
-
 /* Workers Spotlight detail stories use one centred vertical column. */
 .portraits .pair{
  width:min(100%,900px);
@@ -350,155 +285,50 @@ main:has(.folder-home){max-width:1500px;padding-inline:0;overflow:clip}
 @media(max-width:500px){header:has(.route-arrow){justify-content:space-between}.logo{width:min(62vw,300px);flex-basis:min(62vw,300px)}}
 
 /* Homepage-only carousel composition */
-body:has(main .folder-home)>header{
+body:has(main .scene-home)>header{
   flex-wrap:nowrap;justify-content:space-between;align-items:center;
   gap:clamp(8px,1.5vw,20px);padding:clamp(10px,1.25vw,18px) clamp(12px,4vw,64px)
 }
-body:has(main .folder-home)>header .logo{
+body:has(main .scene-home)>header .logo{
   display:block;flex:0 1 min(250px,20vw);width:min(250px,20vw);
   min-width:0;line-height:0;font-size:0
 }
-body:has(main .folder-home)>header .logo img{
+body:has(main .scene-home)>header .logo img{
   display:block;width:100%;height:auto;max-height:46px;object-fit:contain;object-position:left center
 }
-body:has(main .folder-home)>header nav{
+body:has(main .scene-home)>header nav{
   display:flex;flex:0 0 auto;align-items:center;justify-content:flex-end;
   flex-wrap:nowrap;width:auto;gap:clamp(8px,1.4vw,18px)
 }
-body:has(main .folder-home)>header nav .route-arrow{display:none}
-body:has(main .folder-home)>header nav :is(a,button){white-space:nowrap}
-main:has(.folder-home){
+body:has(main .scene-home)>header nav .route-arrow{display:none}
+body:has(main .scene-home)>header nav :is(a,button){white-space:nowrap}
+main:has(.scene-home){
   max-width:none;margin:0;padding:clamp(20px,3vh,38px) 0 48px;overflow:visible
 }
-.folder-home{width:100%;gap:0}
-.folder-home .slide-heading{width:100%;max-width:1100px;margin:0 auto;padding:0 18px;text-align:center}
-.folder-home h1{max-width:100%;margin:0 auto;font-size:clamp(40px,6vw,76px);line-height:1.02}
-.folder-home p{max-width:100%;margin:clamp(8px,1.2vh,16px) auto 0;font-size:clamp(19px,2.4vw,30px);line-height:1.25}
-.folder-track{
-  --size:min(50vw,54vh,500px);
-  position:relative;width:100%;height:calc(var(--size)*1.27);
-  margin:clamp(26px,4vh,48px) 0 0;overflow:visible
-}
-.folder-track .folder-scene{
-  top:50%;bottom:auto;left:50%;width:var(--size);
-  transform:translate(-50%,-50%) scale(var(--scene-scale,1));
-  transform-origin:center center;transition:transform .52s cubic-bezier(.2,.78,.2,1);
-  z-index:2
-}
-
-
-
-.folder-home .slide-dots{justify-content:center;gap:clamp(8px,1.2vw,16px);margin:clamp(12px,2vh,22px) auto 0}
-.folder-home .slide-dots button{display:grid;place-items:center;width:28px;height:28px;padding:0}
-.folder-home .slide-dots button:after{width:9px;height:9px;transition:background-color .2s ease,transform .2s ease}
-.folder-home .slide-dots [aria-current=true]:after{transform:scale(1.18)}
+.scene-home{width:100%;gap:0}
+.scene-home .slide-heading{width:100%;max-width:1100px;margin:0 auto;padding:0 18px;text-align:center}
+.scene-home h1{max-width:100%;margin:0 auto;font-size:clamp(40px,6vw,76px);line-height:1.02}
+.scene-home p{max-width:100%;margin:clamp(8px,1.2vh,16px) auto 0;font-size:clamp(19px,2.4vw,30px);line-height:1.25}
+.scene-home .slide-dots{justify-content:center;gap:clamp(8px,1.2vw,16px);margin:clamp(12px,2vh,22px) auto 0}
+.scene-home .slide-dots button{display:grid;place-items:center;width:28px;height:28px;padding:0}
+.scene-home .slide-dots button:after{width:9px;height:9px;transition:background-color .2s ease,transform .2s ease}
+.scene-home .slide-dots [aria-current=true]:after{transform:scale(1.18)}
 @media(max-width:740px){
-  body:has(main .folder-home)>header{padding:10px 4vw;gap:8px}
-  body:has(main .folder-home)>header .logo{flex-basis:clamp(92px,34vw,148px);width:clamp(92px,34vw,148px)}
-  body:has(main .folder-home)>header .logo img{max-height:38px}
-  body:has(main .folder-home)>header nav{gap:clamp(5px,1.5vw,10px)}
-  body:has(main .folder-home)>header nav :is(a,button){font-size:clamp(11px,3.2vw,13px);padding:7px clamp(6px,2vw,10px);min-height:36px}
-  main:has(.folder-home){padding-top:clamp(20px,3vh,32px)}
-  .folder-home h1{max-width:13ch;font-size:clamp(38px,10vw,58px);line-height:1.04}
-  .folder-home p{max-width:34ch;font-size:clamp(18px,5vw,23px)}
-  .folder-track{--size:min(50vw,48vh,280px);height:calc(var(--size)*1.27);margin-top:clamp(24px,4vh,36px)}
+  body:has(main .scene-home)>header{padding:10px 4vw;gap:8px}
+  body:has(main .scene-home)>header .logo{flex-basis:clamp(92px,34vw,148px);width:clamp(92px,34vw,148px)}
+  body:has(main .scene-home)>header .logo img{max-height:38px}
+  body:has(main .scene-home)>header nav{gap:clamp(5px,1.5vw,10px)}
+  body:has(main .scene-home)>header nav :is(a,button){font-size:clamp(11px,3.2vw,13px);padding:7px clamp(6px,2vw,10px);min-height:36px}
+  main:has(.scene-home){padding-top:clamp(20px,3vh,32px)}
+  .scene-home h1{max-width:13ch;font-size:clamp(38px,10vw,58px);line-height:1.04}
+  .scene-home p{max-width:34ch;font-size:clamp(18px,5vw,23px)}
 }
 @media(max-width:360px){
-  body:has(main .folder-home)>header{padding-inline:12px;gap:5px}
-  body:has(main .folder-home)>header .logo{flex-basis:clamp(88px,32vw,112px);width:clamp(88px,32vw,112px)}
-  body:has(main .folder-home)>header nav{gap:4px}
-  body:has(main .folder-home)>header nav :is(a,button){font-size:11px;padding:6px 5px}
+  body:has(main .scene-home)>header{padding-inline:12px;gap:5px}
+  body:has(main .scene-home)>header .logo{flex-basis:clamp(88px,32vw,112px);width:clamp(88px,32vw,112px)}
+  body:has(main .scene-home)>header nav{gap:4px}
+  body:has(main .scene-home)>header nav :is(a,button){font-size:11px;padding:6px 5px}
 }
-@media(prefers-reduced-motion:reduce){
-  .folder-track .folder-scene,.folder-home .slide-dots button:after{transition:none}
-}
-
-
-/* Folder size and fully expanded content refinement */
-.folder-track{
-  --size:min(55.5vw,72vh,700px);
-  height:calc(var(--size)*1.48);
-  margin-top:clamp(18px,2.5vh,32px);
-}
-
-
-.folder-home .slide-dots{margin-top:clamp(8px,1.3vh,16px)}
-.folder-track:has(.folder-scene.open){height:min(130vw,1100px)}
-.folder-track .folder-scene.open{
-  width:min(94vw,900px);
-  aspect-ratio:960/1050;
-  transition:width .52s cubic-bezier(.2,.78,.2,1),transform .52s cubic-bezier(.2,.78,.2,1);
-  z-index:5;
-}
-.folder-track .folder-scene.open .folder-glass{
-  inset:auto auto 0 50%;
-  width:var(--size);
-  height:calc(var(--size)*1050/960);
-  transform:translateX(-50%);
-}
-.folder-track .folder-scene.open .folder-toggle{
-  inset:auto auto 0 50%;
-  width:var(--size);
-  height:calc(var(--size)*1050/960);
-  transform:translateX(-50%);
-}
-.folder-track .folder-scene.open .folder-items{z-index:5}
-.folder-track .folder-scene.open .folder-note{
-  transition:left .48s cubic-bezier(.2,.78,.2,1),top .48s cubic-bezier(.2,.78,.2,1),width .48s cubic-bezier(.2,.78,.2,1),height .48s cubic-bezier(.2,.78,.2,1),padding .48s cubic-bezier(.2,.78,.2,1),transform .48s cubic-bezier(.2,.78,.2,1);
-  width:28%;
-  height:27%;
-  top:2%;
-  padding:4% 3.5%;
-  gap:4%;
-  overflow:hidden;
-  transform:rotate(0);
-  z-index:6;
-}
-.folder-track .folder-scene.open .folder-note:nth-child(1){left:1%;top:2%;transform:rotate(0);z-index:6}
-.folder-track .folder-scene.open .folder-note:nth-child(2){left:36%;top:2%;transform:rotate(0);z-index:7}
-.folder-track .folder-scene.open .folder-note:nth-child(3){left:71%;top:2%;transform:rotate(0);z-index:6}
-.folder-track .folder-scene.open .folder-note b{font-size:clamp(12px,5cqi,22px);line-height:1.12;overflow-wrap:anywhere}
-.folder-track .folder-scene.open .folder-note i{font-size:clamp(12px,6.2cqi,23px);line-height:1.2;margin-top:5%;-webkit-line-clamp:4}
-.folder-track .folder-scene.open .folder-note iframe{max-height:38%}
-.folder-track .folder-scene.open .folder-note progress{height:8px;max-height:10px}
-.folder-track .folder-scene.open .folder-photo{
-  width:44%;
-  height:49%;
-  top:2%;
-  padding:1.2%;
-  transform:rotate(0);
-}
-.folder-track .folder-scene.open .folder-photo:nth-child(1){left:4%;top:2%;transform:rotate(0)}
-.folder-track .folder-scene.open .folder-photo:nth-child(2){left:52%;top:2%;transform:rotate(0)}
-.folder-track .folder-scene.open .folder-photo img{height:90%;object-fit:contain}
-.folder-track .folder-scene.open .folder-photo small{font-size:clamp(10px,1.25cqi,15px);line-height:1.2;padding:1%}
-@media(max-width:740px){
-  .folder-track{--size:min(54vw,48vh,340px);height:calc(var(--size)*1.48);margin-top:clamp(16px,2.5vh,26px)}
-  .folder-track .folder-scene.open{width:min(96vw,700px)}
-  .folder-track:has(.folder-scene.open){height:min(140vw,800px)}
-  .folder-track .folder-scene.open .folder-note{padding:5% 4%;gap:3%}
-  .folder-track .folder-scene.open .folder-note b{font-size:clamp(10px,4.5cqi,18px)}
-  .folder-track .folder-scene.open .folder-note i{font-size:clamp(10px,5.2cqi,19px);line-height:1.14}
-  .folder-track .folder-scene.open .folder-photo{padding:1.5%}
-  .folder-track .folder-scene.open .folder-photo small{font-size:clamp(9px,2.3cqi,13px)}
-}
-@media(max-width:380px){
-  .folder-track{--size:min(53vw,46vh,300px)}
-  .folder-track .folder-scene.open .folder-note{width:29%;height:28%;padding:5% 3%}
-  .folder-track .folder-scene.open .folder-note:nth-child(1){left:0}
-  .folder-track .folder-scene.open .folder-note:nth-child(2){left:35.5%}
-  .folder-track .folder-scene.open .folder-note:nth-child(3){left:71%}
-  .folder-track .folder-scene.open .folder-note b{font-size:clamp(9px,4.2cqi,15px)}
-  .folder-track .folder-scene.open .folder-note i{font-size:clamp(9px,4.8cqi,16px)}
-  .folder-track .folder-scene.open .folder-photo{width:46%;height:45%}
-  .folder-track .folder-scene.open .folder-photo:nth-child(1){left:2%}
-  .folder-track .folder-scene.open .folder-photo:nth-child(2){left:52%}
-}
-@media(prefers-reduced-motion:reduce){
-  .folder-track .folder-scene.open{transition:none}
-}
-
-
 /* Shared navigation header across every authenticated route. */
 body:has(.wallhead)>header{flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:clamp(8px,1.5vw,20px);padding:clamp(10px,1.25vw,18px) clamp(12px,4vw,64px)}
 
@@ -580,116 +410,45 @@ body>header nav :is(a,button){white-space:nowrap}
   body>header nav :is(a,button){font-size:11px!important;padding:6px 5px!important}
 }
 
-/* Open text cards scale up as a row without changing their proportions. */
-.folder-track .folder-scene.open .folder-note{
-  width:32%!important;height:30.85%!important
-}
-.folder-track .folder-scene.open .folder-note:nth-child(1){left:0!important}
-.folder-track .folder-scene.open .folder-note:nth-child(2){left:34%!important}
-.folder-track .folder-scene.open .folder-note:nth-child(3){left:68%!important}
-@media(max-width:380px){
-  .folder-track .folder-scene.open .folder-note{width:32%!important;height:30.85%!important}
-  .folder-track .folder-scene.open .folder-note:nth-child(1){left:0!important}
-  .folder-track .folder-scene.open .folder-note:nth-child(2){left:34%!important}
-  .folder-track .folder-scene.open .folder-note:nth-child(3){left:68%!important}
-}
 
-/* Lower the complete homepage composition on mobile to reduce the open space below it. */
-@media(max-width:740px){
-  main:has(.folder-home){padding-top:clamp(100px,14vh,160px)!important}
+/* Keep the three transparent images mounted and sized independently of the caption. */
+main:has(.scene-home){padding:0;overflow:hidden;overflow:clip}
+.scene-home{
+ min-height:calc(100vh - 100px);min-height:calc(100svh - 100px);
+ justify-content:center;padding:14px 0 20px;overflow:hidden;overflow:clip
 }
-
-/* Fit the complete homepage composition inside landscape computer viewports. */
-@media(min-width:741px) and (orientation:landscape){
-  main:has(.folder-home){padding-top:clamp(12px,2vh,22px);padding-bottom:20px}
-  .folder-track{
-    --size:min(42vw,40vh,520px);
-    height:calc(var(--size)*1.24);
-    margin-top:clamp(8px,1.4vh,16px)
-  }
-  .folder-home .slide-dots{margin-top:clamp(6px,1vh,12px)}
+.scene-track{
+ --size:min(53vw,70vh,780px);
+ position:relative;width:100%;height:calc(var(--size)*.84);
+ margin:clamp(14px,3vh,36px) auto 0;
+ transform-style:preserve-3d;touch-action:pan-y pinch-zoom;user-select:none;
+ -webkit-user-select:none;-webkit-tap-highlight-color:transparent;cursor:grab
 }
-
-/* Keep the mobile portrait document at its resting carousel height while open. */
-@media(max-width:740px) and (orientation:portrait){
-  .folder-track:has(.folder-scene.open){height:calc(var(--size)*1.48)!important}
+.scene-link{
+ position:absolute;top:50%;left:50%;width:var(--size);line-height:0;
+ transform:translate(-50%,-50%);will-change:transform;cursor:pointer
 }
-
-/* Larger and more widely spaced desktop folder compositions. */
-@media(min-width:741px) and (orientation:landscape){
-  .folder-track{height:calc(var(--size)*1.08);margin-top:clamp(6px,1vh,12px)}
+.scene-link img{display:block;width:100%;height:auto;pointer-events:none}
+.scene-link:last-child{width:calc(var(--size)*1.15)}
+.scene-track.dragging,.scene-track.dragging .scene-link{cursor:grabbing}
+.scene-home .slide-dots{margin-top:clamp(10px,2vh,24px)}
+.scene-home .slide-dots button{width:40px;height:40px}
+.scene-home .slide-heading h1,.scene-home .slide-heading p{display:grid}
+.slide-heading span{grid-area:1/1;align-self:center;visibility:hidden}
+.slide-heading span.current{visibility:visible}
+@media(orientation:portrait){
+ .scene-track{--size:min(74vw,55vh,760px);margin-top:5vh}
+ .scene-home .slide-dots{margin-top:4vh}
 }
-@media(min-width:1601px) and (orientation:landscape){
-  .folder-track{--size:min(58vw,57vh,760px)}
-  
-  
+@media(max-height:540px) and (orientation:landscape){
+ .scene-home{padding:0}
+ .scene-home h1{font-size:clamp(24px,7vh,38px);max-width:none}
+ .scene-home p{font-size:16px;margin-top:4px;max-width:none}
+ .scene-track{--size:54vh;margin-top:4px}
+ .scene-home .slide-dots{margin-top:0}
 }
-@media(min-width:1101px) and (max-width:1600px) and (orientation:landscape){
-  .folder-track{--size:min(48vw,54vh,620px)}
-  
-  
-}
-@media(min-width:741px) and (max-width:1100px) and (orientation:landscape){
-  .folder-track{--size:min(42vw,46vh,440px)}
-  
-  
-}
-
-/* Opening a folder overlays its artwork without growing the landscape page. */
-@media(min-width:741px) and (orientation:landscape){
-  .folder-track:has(.folder-scene.open){height:calc(var(--size)*1.08)!important}
-}
-
-/* Keep expanded landscape contents inside the fixed resting carousel footprint. */
-@media(min-width:741px) and (orientation:landscape){
-  .folder-track .folder-scene.open{
-    width:min(94vw,900px,calc(var(--size)*2));
-    height:calc(var(--size)*1.08)!important;
-    aspect-ratio:auto;
-    top:50%;
-    transform:translate(-50%,-50%) scale(1)
-  }
-  .folder-track .folder-scene.open .folder-note{
-    height:auto!important;
-    aspect-ratio:.95
-  }
-  .folder-track .folder-scene.open .folder-photo{
-    height:auto!important;
-    aspect-ratio:82 / 100
-  }
-}
-
-/* Keep expanded desktop note cards lower within the fixed carousel area. */
-@media(min-width:741px) and (orientation:landscape){
-  .folder-track .folder-scene.open .folder-note{top:14%}
-  .folder-track .folder-scene.open .folder-note:nth-child(1),
-  .folder-track .folder-scene.open .folder-note:nth-child(2),
-  .folder-track .folder-scene.open .folder-note:nth-child(3){top:14%}
-}
-
-.folder-preview{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
-.folder-scene.live>.folder-preview,.folder-scene.flat:not(.live)>.folder-glass{display:none}
-/* Each folder travels around the same ellipse. Keep its layout anchor fixed. */
-.folder-home .folder-track{isolation:auto;transform-style:preserve-3d;-webkit-tap-highlight-color:transparent;--radius:.785;--shrink:.38;cursor:grab;touch-action:pan-y pinch-zoom}
-@media(min-width:741px) and (orientation:landscape){
- .folder-home .folder-track{--radius:.993;--shrink:.307}
-}
-@media(min-width:1101px) and (orientation:landscape){
- .folder-home .folder-track{--radius:1.132;--shrink:.267}
-}
-@media(min-width:1601px) and (orientation:landscape){
- .folder-home .folder-track{--radius:1.328;--shrink:.213}
-}
-.folder-home .folder-track .folder-scene{
- left:50%;z-index:auto;transition:none;will-change:transform,opacity;contain:layout style;
-}
-.folder-track.dragging,.folder-track.dragging *{cursor:grabbing}
-.slide-heading :is(h1,p){display:grid}
-.slide-heading :is(h1,p)>span{grid-area:1/1;align-self:center;visibility:hidden;opacity:0}
-.slide-heading :is(h1,p)>span.current{visibility:visible;opacity:1}
-@media(prefers-reduced-motion:no-preference){
- .slide-heading :is(h1,p)>span{transition:opacity .14s ease}
- .folder-home .folder-track .folder-scene[data-slide] .folder-card{transition:none}
+@media(prefers-reduced-motion:reduce){
+ .scene-home .slide-dots button:after{transition:none}
 }
 </style><link rel="stylesheet" href="profile.css?v=75a2c31"><link rel="stylesheet" href="toast.css"><script src="toast.js"></script><script src="profile.js?v=75a2c31"></script></head><body class="locked"><div class="campaign-background" aria-hidden="true"></div><section id="entrance" aria-label="Kollectives account"><div class="account-panel">
 <div id="choices"><button type="button" data-mode="signup">Sign up</button><button type="button" data-mode="login">Login</button></div>
@@ -713,202 +472,54 @@ const homeSlides=[
  ['Workers Spotlight','Workers spotlight.','Celebrating the people behind our journeys.'],
  ['My Profile','My profile.','Every little moment makes a difference.']
 ];
-function home(){
- const rear='<svg class="folder-glass" viewBox="0 0 960 1050" aria-hidden="true"><defs><linearGradient id="rear" x2=".8" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#a4a5a2" stop-opacity=".26"/></linearGradient><radialGradient id="ground"><stop stop-color="#766349" stop-opacity=".24"/><stop offset="1" stop-color="#766349" stop-opacity="0"/></radialGradient></defs><ellipse cx="463" cy="914" rx="260" ry="43" transform="rotate(20 463 914)" fill="url(#ground)"/><path d="M226 698 L290 233 Q293 207 320 215 L816 394 Q861 407 853 461 L743 927 Q736 965 691 976 L252 784 Q216 765 226 698Z" fill="url(#rear)" stroke="#a8a49f" stroke-width="4" stroke-opacity=".55"/><path d="M817 397 Q856 410 849 460 L738 925 Q730 959 695 970" fill="none" stroke="#fff" stroke-width="5" opacity=".73"/></svg>';
- const rim='M131 407 Q124 376 149 383 L286 414 Q302 417 314 436 L351 487 Q360 500 377 504 L618 562 Q673 574 681 613 L698 936 Q701 983 669 968 L252 790 Q219 775 211 744 Z';
- const front='<svg class="folder-glass folder-front-glass" viewBox="0 0 960 1050" aria-hidden="true"><defs><linearGradient id="sleeve" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".46"/><stop offset=".42" stop-color="#e9e9e5" stop-opacity=".36"/><stop offset=".77" stop-color="#e1e2df" stop-opacity=".52"/><stop offset="1" stop-color="#c6c8c4" stop-opacity=".55"/></linearGradient></defs><path d="'+rim+'" transform="translate(3 5)" fill="none" stroke="#8f918b" stroke-width="7" opacity=".35"/><path d="'+rim+'" class="sleeve-surface" fill="url(#sleeve)" stroke="#d2cfc9" stroke-width="7"/><path d="'+rim+'" fill="none" stroke="#fff" stroke-width="3.5" stroke-opacity=".86"/></svg>';
 
- const pose=(x,y,tilt,dx,dy)=>'--x:'+x+'%;--y:'+y+'%;--tilt:'+tilt+'deg;--dx:'+dx+'%;--dy:'+dy+'%;--fan:'+tilt/2+'deg';
- const poses=[pose(20,23,-24,-15,-35),pose(31,13,0,0,-29),pose(43,22,24,15,-35)];
- const note=(slot,href,title,body,extra='')=>'<a class="folder-card folder-note" href="'+href+'" style="'+poses[slot]+'" '+extra+'><b>'+title+'</b>'+body+'</a>';
- const blog=note(0,'#blog','','<i></i>','hidden data-sample')+note(1,'#blog','Community Blog','<i>Read and share notes</i>')+note(2,'#blog','','<i></i>','hidden data-sample');
- const workers=['mei','ravi'].map((key,i)=>'<a class="folder-card folder-photo" href="#'+key+'" style="'+pose(i?50:19,i?16:12,i?11:-12,i?12:-19,-28)+'"><div class="card-face">'+photo(i?1:3).replace(' src=', ' data-src=')+'<small>'+(i?'December':'November')+' <span>Spotlight</span></small></div></a>').join('');
- const profile=note(0,'#profile-task','My Task','<i data-task></i><progress hidden></progress>')+note(1,'#profile-bracelet','My Bracelet','<iframe scrolling="no" tabindex="-1" aria-hidden="true" title="Bracelet preview" src="bracelet.html"></iframe><i data-count></i>')+note(2,'#profile-moments','Your Little Moments','<i data-moment></i>');
- const folders=[blog,workers,profile].map((items,i)=>'<div class="folder-scene" data-slide="'+i+'">'+(rear+'<button class="folder-toggle"></button><canvas class="folder-preview" width="672" height="735" aria-hidden="true"></canvas><template><div class="folder-items" inert>'+items+'</div></template>'+front).replace(/\b(rear|ground|sleeve)(?=["\)])/g,'$1-'+i)+'</div>').join('');
- return '<section class="folder-home"><div class="slide-heading" aria-live="polite"><h1></h1><p></p></div><div class="folder-track" tabindex="0" role="region" aria-label="Homepage folders carousel" aria-roledescription="carousel">'+folders+'</div><div class="slide-dots">'+homeSlides.map(slide=>'<button aria-label="'+slide[0]+'"></button>').join('')+'</div></section>';
+const destinations=[
+ ['shelter','#blog','Bus shelter'],
+ ['coffee','#ravi','Coffee bus'],
+ ['window','#profile','Passenger seat beside a bus window']
+];
+let lastScene=0;
+function home(){
+ const links=destinations.map(([asset,url,alt])=>
+  '<a class="scene-link" draggable="false" href="'+url+'">'+
+  '<picture><source media="(max-width: 740px)" srcset="scenes/'+asset+'-768.webp">'+
+  '<img draggable="false" width="1440" height="1080" alt="'+alt+'" src="scenes/'+asset+'-1440.webp"></picture></a>'
+ ).join('');
+ const dots=homeSlides.map(([label])=>'<button type="button" aria-label="'+label+'"></button>').join('');
+ return '<section class="scene-home" aria-label="Kollectives" aria-roledescription="carousel">'+
+  '<div class="slide-heading" aria-live="polite"><h1></h1><p></p></div>'+
+  '<div class="scene-track">'+links+'</div><div class="slide-dots">'+dots+'</div></section>';
 }
-function mountFolder(){
- const root=document.querySelector('.folder-home');if(!root)return;
- const track=root.querySelector('.folder-track'), scenes=[...track.children], dots=[...root.querySelector('.slide-dots').children];
+function mountScenes(){
+ const root=document.querySelector('.scene-home');if(!root)return;
+ const track=root.querySelector('.scene-track'), scenes=[...track.children], dots=[...root.querySelector('.slide-dots').children];
  const controller=new AbortController(),signal=controller.signal;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const count=scenes.length,wrap=n=>((n%count)+count)%count;
- let active=-1,open=false,gesture=null,blockClick=false;
- let position=0,target=0,speed=0,orbitFrame=0,flight=null,wheelTimer=0,wheelStart=0;
+ let active=-1,gesture=null,blockClick=false;
+ let position=lastScene,target=lastScene,speed=0,orbitFrame=0,flight=null,wheelTimer=0,wheelStart=0;
 
- // Closed folders are cached bitmaps. Keep links and the bracelet document off the track.
- const contents=scenes.map(scene=>{
-  const template=scene.querySelector('template');
-  const items=document.adoptNode(template.content.firstElementChild);
-  template.remove();
-  return items;
- });
- const previews=scenes.map(scene=>scene.querySelector('.folder-preview'));
- const portraits=[...contents[1].querySelectorAll('img')];
- const frame=contents[2].querySelector('iframe');
- let slots=[],braceletImage=null;
- const sync=()=>frame.contentWindow?.postMessage({type:'charm-state',slots},location.origin);
- frame.addEventListener('load',sync,{signal});
- const glass=[...scenes[0].querySelectorAll('.folder-glass')].map(svg=>{
-  const image=new Image();
-  const copy=svg.cloneNode(true);
-  copy.setAttribute('width','960');copy.setAttribute('height','1050');
-  image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(copy));
-  return image;
- });
- const ready=img=>img.complete&&img.naturalWidth>0;
- function drawPreview(i){
-  if(signal.aborted)return;
-  const canvas=previews[i],ctx=canvas.getContext('2d');
-  const flat=glass.every(ready);
-  ctx.setTransform(canvas.width/960,0,0,canvas.height/1050,0,0);
-  ctx.clearRect(0,0,960,1050);
-  if(flat)ctx.drawImage(glass[0],0,0,960,1050);
-  const cards=contents[i].children;
-  for(const k of (i===1?[0,1]:[0,2,1])){
-   const card=cards[k];
-   if(card.hidden)continue;
-   const value=name=>parseFloat(card.style.getPropertyValue('--'+name));
-   const photo=i===1,w=photo?346:413,h=photo?441:420;
-   ctx.save();
-   ctx.translate(value('x')*9.6+w/2,value('y')*10.5+h/2);
-   ctx.rotate(value('tilt')*Math.PI/180);
-   ctx.translate(-w/2,-h/2);
-   const paper=ctx.createLinearGradient(0,0,w,h);
-   paper.addColorStop(0,'#ffd077');paper.addColorStop(.58,'#ffb365');paper.addColorStop(1,'#ffa374');
-   ctx.fillStyle=photo?'#fff9e9':paper;
-   ctx.shadowColor='#58483438';ctx.shadowBlur=6;ctx.shadowOffsetY=4;
-   ctx.beginPath();
-   if(ctx.roundRect)ctx.roundRect(0,0,w,h,photo?0:49);else ctx.rect(0,0,w,h);
-   ctx.fill();ctx.shadowColor='transparent';ctx.strokeStyle=photo?'#e2d5c1':'#ffe2ba';ctx.lineWidth=2;ctx.stroke();ctx.clip();
-   ctx.fillStyle='#411f21';ctx.textBaseline='top';
-   if(photo){
-    const img=portraits[k];
-    if(ready(img)){
-     const scale=Math.max(324/img.naturalWidth,377/img.naturalHeight);
-     const sw=324/scale,sh=377/scale;
-     ctx.drawImage(img,(img.naturalWidth-sw)/2,(img.naturalHeight-sh)*.33,sw,sh,11,11,324,377);
-    }
-    ctx.font='500 20px "roc-grotesk",Arial';
-    ctx.fillText(card.querySelector('small').textContent.trim(),12,397,320);
-   }else{
-    const title=card.querySelector('b').textContent;
-    ctx.font='400 32px "roc-grotesk",Arial';
-    ctx.fillText(title,38,48,337);
-    let y=title?112:78;
-    if(card.querySelector('iframe')){
-     if(braceletImage)ctx.drawImage(braceletImage,38,90,337,111);
-     else{
-      const metal=ctx.createLinearGradient(0,115,0,178);
-      ['#888','#fff','#bdbdbd','#fafafa','#777'].forEach((color,n)=>metal.addColorStop(n/4,color));
-      ctx.fillStyle=metal;
-      for(let n=0;n<7;n++)ctx.fillRect(40+n*48,115,45,63);
-      ctx.fillStyle='#411f21';
-     }
-     y=215;
-    }
-    ctx.font='italic 100 39px "ivypresto-display",Georgia';
-    const message=card.querySelector('i').textContent.trim().slice(0,160);
-    let line='';
-    for(const word of message.split(/\s+/)){
-     const next=line?line+' '+word:word;
-     if(line&&ctx.measureText(next).width>335){
-      ctx.fillText(line,38,y,335);y+=45;line='';
-      if(y>215)break;
-     }
-     line=line?line+' '+word:word;
-    }
-    if(line)ctx.fillText(line,38,y,335);
-    const bar=card.querySelector('progress');
-    if(bar&&!bar.hidden){
-     ctx.fillStyle='#ffdfae';ctx.fillRect(38,195,335,12);
-     ctx.fillStyle='#d17a45';ctx.fillRect(38,195,335*bar.value/bar.max,12);
-    }
-   }
-   ctx.restore();
-  }
-  if(flat)ctx.drawImage(glass[1],0,0,960,1050);
-  scenes[i].classList.toggle('flat',flat);
- }
- const dirty=new Set();
- let redraw=0;
- function refreshPreview(i){
-  if(signal.aborted)return;
-  dirty.add(i);
-  if(redraw)return;
-  const flush=()=>{
-   if(signal.aborted)return;
-   if(gesture?.drag||flight||wheelTimer||orbitFrame){redraw=setTimeout(flush,100);return}
-   redraw=0;dirty.forEach(drawPreview);dirty.clear();
-  };
-  redraw=setTimeout(flush,30);
- }
- function refreshAll(){scenes.forEach((_,i)=>refreshPreview(i))}
- glass.forEach(img=>img.addEventListener('load',refreshAll,{signal}));
- portraits.forEach(img=>{
-  img.addEventListener('load',()=>refreshPreview(1),{signal});
-  img.src=img.dataset.src;
- });
- scenes.forEach((_,i)=>drawPreview(i));
- document.fonts.ready.then(refreshAll);
- function mountCards(i){
-  const scene=scenes[i];
-  if(contents[i].isConnected)return;
-  scene.classList.add('live');
-  scene.insertBefore(contents[i],scene.querySelector('.folder-front-glass'));
- }
- function unmountCards(i,saveBracelet=false){
-  const scene=scenes[i];
-  if(!contents[i].isConnected)return;
-  if(i===2&&saveBracelet){
-   const source=frame.contentDocument?.querySelector('canvas');
-   if(source?.width&&source.height){
-    braceletImage=document.createElement('canvas');
-    braceletImage.width=336;braceletImage.height=111;
-    braceletImage.getContext('2d').drawImage(source,0,0,336,111);
-    refreshPreview(i);
-   }
-  }
-  scene.querySelectorAll('.folder-card,.folder-glass').forEach(el=>el.getAnimations().forEach(anim=>anim.cancel()));
-  contents[i].remove();
-  scene.classList.remove('live');
- }
- function flatten(){
-  if(open)select(active,false);
-  scenes.forEach((_,i)=>unmountCards(i));
- }
- // Reserve the tallest caption so a wrapped title never moves the track.
  const captions=[...root.querySelectorAll('.slide-heading > *')].map((line,k)=>
   homeSlides.map(slide=>{
    const span=document.createElement('span');
-   span.textContent=slide[k+1];
-   line.append(span);
-   return span;
+   span.textContent=slide[k+1];line.append(span);return span;
   }));
- function select(index,expanded=false){
-  if(active===wrap(index)&&open===expanded)return;
-  active=wrap(index);open=expanded;
+ function select(index){
+  if(active===index)return;
+  active=lastScene=index;
   scenes.forEach((scene,i)=>{
-   const delta=wrap(i-active);
-   scene.classList.toggle('open',!delta&&open);
-   const items=contents[i];
-   if(items.inert!==Boolean(delta||!open))items.inert=Boolean(delta||!open);
-   const button=scene.querySelector('button');
-   button.setAttribute('aria-label',(delta?'Centre ':open?'Close ':'Open ')+homeSlides[i][0]);
-   button.setAttribute('aria-expanded',String(!delta&&open));
-   dots[i].setAttribute('aria-current',String(!delta));
+   scene.setAttribute('aria-label',(i===index?'Open ':'Centre ')+homeSlides[i][0]);
+   dots[i].setAttribute('aria-current',String(i===index));
   });
-  captions.forEach(line=>line.forEach((span,i)=>span.classList.toggle('current',i===active)));
+  captions.forEach(line=>line.forEach((span,i)=>span.classList.toggle('current',i===index)));
  }
-
- // Cache responsive geometry outside the drag and animation loops.
- let radius,shrink,size,trackWidth;
+ let size,trackWidth,radius,shrink;
  function measure(){
-  const css=getComputedStyle(track);
-  size=scenes.find(scene=>!scene.classList.contains('open')).offsetWidth;
+  size=scenes[0].offsetWidth;
   trackWidth=track.clientWidth;
-  radius=size*Number(css.getPropertyValue('--radius'));
-  shrink=Number(css.getPropertyValue('--shrink'));
+  const compact=size>trackWidth*.6;
+  radius=Math.min(trackWidth*.55,size*(compact ? .77 : 1.04));
+  shrink=compact ? .385 : .32;
  }
  // Depth is part of the transform. Never reorder layers or swap captions mid-swipe.
  function paint(){
@@ -917,7 +528,6 @@ function mountFolder(){
    const z=Math.cos(theta),depth=1-z;
    const x=radius*Math.sin(theta),y=-.095*size*depth;
    scene.style.transform='translate(-50%,-50%) translate3d('+x+'px,'+y+'px,'+(10*z)+'px) scale('+(1-shrink*depth)+')';
-   scene.style.opacity=1-.16*depth;
   });
  }
  function requestPaint(){
@@ -931,11 +541,10 @@ function mountFolder(){
   flight=null;orbitFrame=0;
   position=target=wrap(target);
   paint();
-  select(target,false);
+  select(target);
  }
  function glide(to,velocity=0){
   stopFlight();
-  if(open||track.querySelector('.folder-scene.live'))flatten();
   if(Math.abs(to-position)>1.8)to=Math.round(position)+Math.sign(to-position);
   target=to;
   const start=position,distance=to-start;
@@ -958,53 +567,25 @@ function mountFolder(){
  }
  function stopWheel(){clearTimeout(wheelTimer);wheelTimer=0}
  function centre(i){
+  if(!track.dataset.ready)return;
   stopWheel();stopFlight();
   glide(i+count*Math.round((position-i)/count));
  }
  dots.forEach((dot,i)=>dot.onclick=()=>centre(i));
- // Measure only at the two endpoints. The cards and bracelet lay out once.
- function toggleFolder(scene,i){
-  const opening=!open;
-  if(opening)mountCards(i);
-  if(reduced.matches||!scene.animate){select(i,opening);if(!opening)unmountCards(i,true);return}
-  stopFlight();position=target;speed=0;paint();
-  const parts=[...scene.querySelectorAll('.folder-card:not([hidden]),.folder-glass')];
-  const bounds=el=>{
-   const r=el.getBoundingClientRect();
-   return {x:r.left+r.width/2,y:r.top+r.height/2,w:el.offsetWidth||r.width,h:el.offsetHeight||r.height,
-    transform:getComputedStyle(el).transform};
-  };
-  const before=parts.map(bounds);
-  parts.forEach(el=>el.getAnimations().forEach(animation=>animation.cancel()));
-  select(i,opening);
-  const after=parts.map(bounds);
-  parts.forEach((el,k)=>{
-   const a=before[k],b=after[k];
-   if(!a.w||!a.h||!b.w||!b.h)return;
-   const rotation=el.matches('.folder-card')?' rotate('+(open?el.style.getPropertyValue('--tilt'):'0deg')+')':'';
-   const base=el.matches('.folder-glass')&&open?' translateX(-50%)':'';
-   const start='translate('+(a.x-b.x)+'px,'+(a.y-b.y)+'px)'+base+rotation+' scale('+(a.w/b.w)+','+(a.h/b.h)+')';
-   el.animate([{transform:start},{transform:b.transform}],{duration:440,easing:'cubic-bezier(.2,.78,.2,1)'});
-  });
-  if(!opening){
-   const closing=parts.flatMap(el=>el.getAnimations());
-   Promise.allSettled(closing.map(anim=>anim.finished)).then(()=>{
-    if(!signal.aborted&&!scene.classList.contains('open'))unmountCards(i,true);
-   });
-  }
- }
+
+ // Only a settled, centred scene can follow its link through the existing router.
  track.onclick=e=>{
-  const scene=e.target.closest('.folder-scene');
-  if(!scene||e.target.closest('a'))return;
-  const i=scenes.indexOf(scene);
-  if(flight&&wrap(target)===i&&Math.abs(target-position)<.1){stopFlight();settle()}
-  if(!flight&&i===active&&wrap(target)===i&&!wheelTimer){
-   toggleFolder(scene,i);
-  }else centre(i);
+  const i=scenes.indexOf(e.target.closest('.scene-link'));
+  if(i<0)return;
+  if(!track.dataset.ready){e.preventDefault();return}
+  if(flight||wheelTimer||i!==active){
+   e.preventDefault();
+   if(!flight||wrap(target)!==i)centre(i);
+  }
  };
  track.ondragstart=e=>e.preventDefault();
  track.onpointerdown=e=>{
-  if(!e.isPrimary||e.button!==0)return;
+  if(!track.dataset.ready||!e.isPrimary||e.button!==0)return;
   blockClick=false;
   gesture={id:e.pointerId,x:e.clientX,y:e.clientY,time:e.timeStamp,drag:false};
  };
@@ -1014,12 +595,12 @@ function mountFolder(){
   const dx=e.clientX-g.x;
   if(!g.drag){
    if(Math.abs(dx)<5||Math.abs(dx)<Math.abs(e.clientY-g.y))return;
-   g.span=Math.max(140,Math.min(trackWidth*(trackWidth < 741 ? .4 : .27),size*1.25));
+   g.span=Math.max(140,Math.min(trackWidth*(trackWidth < 741 ? .46 : .29),size*1.25));
    g.drag=blockClick=true;
    track.setPointerCapture(g.id);
    track.classList.add('dragging');
    stopWheel();stopFlight();speed=0;
-   flatten();
+
    g.start=position;
    g.origin=Math.round(position);
   }
@@ -1057,7 +638,7 @@ function mountFolder(){
   if(blockClick&&e.detail){e.preventDefault();e.stopImmediatePropagation();blockClick=false}
  },true);
  document.addEventListener('keydown',e=>{
-  if(e.altKey||e.ctrlKey||e.metaKey||gesture?.drag||e.defaultPrevented||
+  if(!track.dataset.ready||e.altKey||e.ctrlKey||e.metaKey||gesture?.drag||e.defaultPrevented||
      e.target.closest('input,textarea,select,[contenteditable]'))return;
   const step={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];
   if(step){stopWheel();glide(Math.round(target)+step)}
@@ -1066,18 +647,18 @@ function mountFolder(){
   e.preventDefault();
  },{signal});
  track.addEventListener('wheel',e=>{
-  if(e.ctrlKey||e.metaKey||gesture?.drag)return;
+  if(!track.dataset.ready||e.ctrlKey||e.metaKey||gesture?.drag)return;
   const raw=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
   if(!raw)return;
   e.preventDefault();
-  // Wheel notches move one folder. Continuous trackpad input follows the finger.
+  // Wheel notches move one scene. Continuous trackpad input follows the finger.
   if(e.deltaMode||((Math.abs(raw)===100||Math.abs(raw)===120)&&!e.deltaX&&!wheelTimer)){
    stopWheel();
    glide(Math.round(target)+Math.sign(raw));
    return;
   }
   if(!wheelTimer){
-   stopFlight();flatten();wheelStart=Math.round(position);
+   stopFlight();wheelStart=Math.round(position);
   }
   position+=raw/Math.min(450,Math.max(200,trackWidth*.45));
   target=Math.round(position);
@@ -1099,25 +680,19 @@ function mountFolder(){
  const observer=new ResizeObserver(resizeOrbit);
  observer.observe(track);
  window.addEventListener('resize',resizeOrbit,{signal});
- releaseWall=()=>{controller.abort();clearTimeout(redraw);observer.disconnect();stopWheel();stopFlight();releaseWall=()=>{}};
- async function read(path,method='GET'){
-  const session=await currentSession();if(!session)throw Error();
-  const res=await fetch(projectUrl+'/rest/v1/'+path,{method,signal,headers:{apikey:publicKey,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:method==='POST'?'{}':undefined,cache:'no-store'});
-  if(!res.ok)throw Error();return res.json();
- }
- read('community_notes?select=id,message&hidden=eq.false&order=created_at.desc&limit=500').then(rows=>{
-  const pool=rows.filter(n=>n.message?.trim());
-  for(const card of contents[0].querySelectorAll('[data-sample]')){if(!pool.length)break;const [n]=pool.splice(Math.floor(Math.random()*pool.length),1);card.querySelector('i').textContent=n.message;card.hidden=false}
-  refreshPreview(0);
- }).catch(()=>{});
- read('rpc/oa_my_profile','POST').then(data=>{
-  braceletImage=null;
-  const tasks=data.tasks||[],task=tasks.find(t=>!t.earned)||tasks[0];
-  slots=tasks.filter(t=>t.earned).map(t=>t.slot);sync();
-  contents[2].querySelector('[data-count]').textContent=(slots.length+1)+' / 18 charms';
-  contents[2].querySelector('[data-moment]').textContent=data.notes?.[0]?.message||'No notes yet';
-  if(task){const count=Math.min(task.goal,data.streak);contents[2].querySelector('[data-task]').textContent='Day '+count+' of '+task.goal;const bar=contents[2].querySelector('progress');bar.max=task.goal;bar.value=count;bar.hidden=false}
- }).catch(()=>{if(!signal.aborted)contents[2].querySelector('[data-task]').textContent='Preview unavailable'}).finally(()=>refreshPreview(2));
+ releaseWall=()=>{controller.abort();observer.disconnect();stopWheel();stopFlight();releaseWall=()=>{}};
+
+ document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden)return;
+  if(gesture?.drag||wheelTimer)target=Math.round(position);
+  gesture=null;track.classList.remove('dragging');
+  stopWheel();stopFlight();settle();
+ },{signal});
+ // Warm the existing images once. No asset changes or image processing during motion.
+ const images=scenes.map(scene=>scene.querySelector('img'));
+ Promise.all(images.map(img=>img.decode().catch(()=>{}))).then(()=>{
+  if(!signal.aborted)track.dataset.ready='true';
+ });
 }
 function collection(key){return '<h1>'+groups[key]+'</h1><small>Fictional sample collection</small><div class="collection">'+Object.entries(entries).filter(([,e])=>e[0]===key).map(([id,[,title,meta,n,lead]])=>'<a class="card" href="#'+id+'">'+photo(n)+'<small>'+meta+'</small><h2>'+title+'</h2><p>'+lead+'</p><b>Read story ↗</b></a>').join('')+'</div>'}
 function detail([group,title,meta,n,lead,body]){return '<article><a href="#'+group+'" class="back">Browse '+groups[group].toLowerCase()+'</a><h1>'+title+'</h1><small>'+meta+' · Fictional sample</small><p>'+photo(n)+'</p><p>'+lead+'</p><p>'+body+'</p></article>'}
@@ -1479,7 +1054,7 @@ function render(event){
  const entry=Object.hasOwn(entries,key)?entries[key]:null;
  const group=/^(?:post-(?:[1-9]|1[0-2])|seat|rain|first)$/.test(key)?'blog':entry?entry[0]:Object.hasOwn(groups,key)?key:'scrapbook';
  document.querySelector('main').innerHTML=group==="blog"?blogWall():entry&&group==="workers"?workerGallery(entry):entry?detail(entry):group==='scrapbook'?home():collection(group);
- mountFolder();updateRouteArrows();
+ mountScenes();updateRouteArrows();
  if(group==="blog")setupWall();
 
  const heading=document.querySelector('h1');
@@ -1576,13 +1151,6 @@ document.addEventListener('click',async event=>{
  if(!member||!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
  event.preventDefault();
  if(link.hash===location.hash)return;
- const start=location.href;
- if(link.matches('.folder-card') && matchMedia('(hover:none) and (prefers-reduced-motion:no-preference)').matches){
-  if(link.classList.contains('lifting'))return;
-  link.classList.add('lifting');
-  await new Promise(resolve=>setTimeout(resolve,150));
-  if(!member||location.href!==start)return;
- }
  const current=history.state.oaVisit;
  const visit={trail:current.trail,index:current.index+1,hash:link.hash};
  sessionStorage.setItem('oa.nav.'+visit.trail,String(visit.index));
