@@ -430,6 +430,12 @@ main:has(.scene-home){padding:0;overflow:hidden;overflow:clip}
 }
 .scene-link img{display:block;width:100%;height:auto;pointer-events:none}
 .scene-link .scene-soft{position:absolute;top:0;left:0;opacity:0}
+.idle-stage,.idle-stage>span{position:absolute;display:block;pointer-events:none}
+.idle-stage{top:0;left:0;width:100%;height:100%;visibility:hidden}
+.idle-stage>span{overflow:hidden}
+.scene-link .idle-stage>span img{max-width:none;height:auto}
+.scene-link.playing>picture{visibility:hidden}
+.scene-link.playing .idle-stage{visibility:visible}
 .scene-link:last-child{width:calc(var(--size)*1.15)}
 .scene-track.dragging,.scene-track.dragging .scene-link{cursor:grabbing}
 .scene-home .slide-dots{margin-top:clamp(10px,2vh,24px)}
@@ -475,10 +481,80 @@ const homeSlides=[
 ];
 
 const destinations=[
- ['shelter','#blog','Bus shelter'],
+ ['shelter-group','#blog','Four mascots sharing notes at a bus shelter'],
  ['coffee','#ravi','Coffee bus'],
  ['window','#profile','Passenger seat beside a bus window']
 ];
+// Sprite cells are pre-aligned to the static scene. Each beat changes one actor.
+const idleScenes={
+ 'shelter-group':{
+  base:'shelter-base',atlas:'scenes/shelter-poses.webp',cols:4,rows:3,
+  width:2240,height:1680,
+  // x, y, width, height and resting pose
+  actors:[[172,936,608,480,2],[608,914,608,480,4],[1004,936,608,480,5],[1440,936,608,480,8]],
+  // Delay in ms, actor and pose. A wave precedes the blue mascot's reply.
+  beats:[[2100,0,0],[1400,2,7],[850,3,9],[1500,0,2],[650,2,6],
+         [1300,3,10],[1650,1,3],[950,0,1],[1800,1,4],[1200,3,8],
+         [1350,2,5],[1500,0,2]]
+ }
+};
+function mountIdleScenes(scenes,reduced,signal){
+ let timer=0,current=null;
+ const players=scenes.map((scene,index)=>{
+  const spec=idleScenes[destinations[index][0]];
+  if(!spec)return null;
+  const stage=document.createElement('span');
+  stage.className='idle-stage';
+  stage.setAttribute('aria-hidden','true');
+  stage.innerHTML='<picture><source media="(max-width: 740px)" srcset="scenes/'+spec.base+'-768.webp">'+
+   '<img width="1440" height="1080" draggable="false" alt="" src="scenes/'+spec.base+'-1440.webp"></picture>';
+  const actors=spec.actors.map(([x,y,w,h])=>{
+   const frame=document.createElement('span');
+   frame.style.cssText='left:'+100*x/spec.width+'%;top:'+100*y/spec.height+'%;width:'+100*w/spec.width+'%;height:'+100*h/spec.height+'%';
+   const sheet=new Image();
+   sheet.alt='';sheet.draggable=false;
+   sheet.src=spec.atlas;
+   sheet.style.width=spec.cols*100+'%';
+   frame.append(sheet);stage.append(frame);
+   return sheet;
+  });
+  scene.append(stage);
+  function pose(i,cell){
+   actors[i].style.transform='translate('+(-100*(cell%spec.cols)/spec.cols)+'%,'+(-100*Math.floor(cell/spec.cols)/spec.rows)+'%)';
+  }
+  function reset(){spec.actors.forEach((a,i)=>pose(i,a[4]))}
+  reset();
+  return {scene,spec,pose,reset,images:[stage.querySelector('img'),...actors]};
+ });
+ function pause(){
+  clearTimeout(timer);
+  if(!current)return;
+  current.scene.classList.remove('playing');
+  current.reset();
+  current=null;
+ }
+ function play(index){
+  const player=players[index];
+  if(!player||current===player||reduced.matches||document.hidden||signal.aborted||
+     !player.images.every(img=>img.complete&&img.naturalWidth))return;
+  pause();
+  current=player;
+  player.scene.classList.add('playing');
+  let step=0;
+  function schedule(){
+   const [delay,i,pose]=player.spec.beats[step];
+   timer=setTimeout(()=>{
+    if(current!==player||signal.aborted||document.hidden||reduced.matches){pause();return}
+    player.pose(i,pose);
+    step=(step+1)%player.spec.beats.length;
+    schedule();
+   },delay);
+  }
+  schedule();
+ }
+ signal.addEventListener('abort',pause,{once:true});
+ return {pause,play,images:players.flatMap(player=>player?player.images:[])};
+}
 let lastScene=0;
 function home(){
  const links=destinations.map(([asset,url,alt])=>
@@ -503,6 +579,13 @@ function mountScenes(){
 
  // Both focus levels stay mounted. Blend them by orbit depth without filtering live images.
  const layers=scenes.map(scene=>[...scene.querySelectorAll('img')]);
+ const idle=mountIdleScenes(scenes,reduced,signal);
+ function resume(){
+  if(track.dataset.ready&&!flight&&!wheelTimer&&!gesture?.drag&&!orbitFrame)idle.play(active);
+ }
+ function motionChanged(){if(reduced.matches)idle.pause();else resume()}
+ reduced.addEventListener('change',motionChanged);
+ signal.addEventListener('abort',()=>reduced.removeEventListener('change',motionChanged),{once:true});
  const captions=[...root.querySelectorAll('.slide-heading > *')].map((line,k)=>
   homeSlides.map(slide=>{
    const span=document.createElement('span');
@@ -543,6 +626,7 @@ function mountScenes(){
   if(!orbitFrame&&!reduced.matches)orbitFrame=requestAnimationFrame(()=>{orbitFrame=0;paint()});
  }
  function stopFlight(){
+  idle.pause();
   cancelAnimationFrame(orbitFrame);orbitFrame=0;
   flight=null;
  }
@@ -550,7 +634,7 @@ function mountScenes(){
   flight=null;orbitFrame=0;
   position=target=wrap(target);
   paint();
-  select(target);
+  select(target);resume();
  }
  function glide(to,velocity=0){
   stopFlight();
@@ -692,19 +776,19 @@ function mountScenes(){
  releaseWall=()=>{controller.abort();observer.disconnect();stopWheel();stopFlight();releaseWall=()=>{}};
 
  document.addEventListener('visibilitychange',()=>{
-  if(!document.hidden)return;
+  if(!document.hidden){resume();return}
   if(gesture?.drag||wheelTimer)target=Math.round(position);
   gesture=null;track.classList.remove('dragging');
   stopWheel();stopFlight();settle();
  },{signal});
  // Warm the existing images once. No asset changes or image processing during motion.
- const images=layers.flat();
+ const images=layers.flat().concat(idle.images);
  Promise.all(images.map(img=>img.decode().catch(()=>{}))).then(()=>{
   if(signal.aborted)return;
   layers.forEach(([sharp,soft])=>{
    if(!soft.naturalWidth)sharp.style.setProperty('opacity','1','important');
   });
-  track.dataset.ready='true';
+  track.dataset.ready='true';resume();
  });
 }
 function collection(key){return '<h1>'+groups[key]+'</h1><small>Fictional sample collection</small><div class="collection">'+Object.entries(entries).filter(([,e])=>e[0]===key).map(([id,[,title,meta,n,lead]])=>'<a class="card" href="#'+id+'">'+photo(n)+'<small>'+meta+'</small><h2>'+title+'</h2><p>'+lead+'</p><b>Read story ↗</b></a>').join('')+'</div>'}
