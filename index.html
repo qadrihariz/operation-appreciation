@@ -482,11 +482,25 @@ const homeSlides=[
 
 const destinations=[
  ['shelter-group','#blog','Four mascots sharing notes at a bus shelter'],
- ['coffee','#ravi','Coffee bus'],
- ['window','#profile','Passenger seat beside a bus window']
+ ['coffee-group','#ravi','Four mascots thanking the captain at the Coffee Bus'],
+ ['window-group','#profile','A mascot seated beside the bus window']
 ];
 // Sprite cells are pre-aligned to the static scene. Each beat changes one actor.
 const idleScenes={
+ 'coffee-group':{
+  base:'coffee-base',atlas:'scenes/coffee-poses.webp',cols:2,rows:2,
+  width:2240,height:1680,
+  // Orange listens and laughs. Blue waves and holds a cup of kopi.
+  actors:[[784,828,420,490,0],[1188,832,420,490,3]],
+  beats:[[2400,0,1],[1600,1,2],[2300,0,0],[3200,1,3]]
+ },
+ 'window-group':{
+  base:'window',atlas:'scenes/window-poses.webp',cols:2,rows:1,
+  width:2304,height:1728,
+  // One seat, one cell at a time. Only unobstructed front-seat poses.
+  actors:[[840,830,440,500,0]],
+  beats:[[8000,0,1],[8000,0,0]]
+ },
  'shelter-group':{
   base:'shelter-base',atlas:'scenes/shelter-poses.webp',cols:4,rows:3,
   width:2240,height:1680,
