@@ -734,7 +734,7 @@ function mountFolder(){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const count=scenes.length,wrap=n=>((n%count)+count)%count;
  let active=-1,open=false,gesture=null,blockClick=false;
- let position=0,target=0,speed=0,orbitFrame=0,wheelUntil=0,wheelDirection=0;
+ let position=0,target=0,speed=0,orbitFrame=0,flight=null,wheelTimer=0,wheelStart=0;
 
  // Closed folders are cached bitmaps. Keep links and the bracelet document off the track.
  const contents=scenes.map(scene=>{
@@ -838,7 +838,7 @@ function mountFolder(){
   if(redraw)return;
   const flush=()=>{
    if(signal.aborted)return;
-   if(gesture?.drag||orbitFrame){redraw=setTimeout(flush,100);return}
+   if(gesture?.drag||flight||wheelTimer||orbitFrame){redraw=setTimeout(flush,100);return}
    redraw=0;dirty.forEach(drawPreview);dirty.clear();
   };
   redraw=setTimeout(flush,30);
@@ -910,45 +910,79 @@ function mountFolder(){
   radius=size*Number(css.getPropertyValue('--radius'));
   shrink=Number(css.getPropertyValue('--shrink'));
  }
- // All three cached previews share one continuous orbit, including during a drag.
+ // Use the same geometry for a pointer drag and compositor keyframes.
+ function pose(i,p){
+  const theta=(i-p)*2*Math.PI/count;
+  const depth=1-Math.cos(theta);
+  const x=radius*Math.sin(theta),y=-.095*size*depth;
+  return {transform:'translate(-50%,-50%) translate3d('+x.toFixed(3)+'px,'+y.toFixed(3)+'px,0) scale('+(1-shrink*depth).toFixed(5)+')',
+   opacity:1-.16*depth};
+ }
+ function highlight(p){
+  const nearest=wrap(Math.round(p));
+  if(nearest===active)return;
+  select(nearest,false);
+  scenes.forEach((scene,i)=>scene.style.zIndex=i===nearest?'3':'1');
+ }
  function paint(){
-  const nearest=wrap(Math.round(position));
-  if(nearest!==active)select(nearest,false);
-  for(let i=0;i<count;i++){
-   const theta=(i-position)*2*Math.PI/count;
-   const depth=1-Math.cos(theta);
-   const x=radius*Math.sin(theta),y=-.095*size*depth;
-   const style=scenes[i].style;
-   style.transform='translate(-50%,-50%) translate('+x+'px,'+y+'px) scale('+(1-shrink*depth)+')';
-   style.opacity=String(1-.16*depth);
-   const layer=i===nearest?'3':depth<1.5?'2':'1';
-   if(style.zIndex!==layer)style.zIndex=layer;
-  }
+  highlight(position);
+  scenes.forEach((scene,i)=>Object.assign(scene.style,pose(i,position)));
  }
- function stopFlight(){
-  if(orbitFrame)cancelAnimationFrame(orbitFrame);
-  orbitFrame=0;
+ function requestPaint(){
+  if(!orbitFrame&&!reduced.matches)orbitFrame=requestAnimationFrame(()=>{orbitFrame=0;paint()});
  }
- function glide(to){
+ function stopFlight(completed=false){
+  cancelAnimationFrame(orbitFrame);orbitFrame=0;
+  if(!flight)return;
+  const f=flight;flight=null;
+  clearTimeout(f.timer);
+  position=completed?target:f.at(Math.min(1,(f.animations[0]?.currentTime||0)/f.duration));
+  if(!signal.aborted)paint();
+  f.animations.forEach(animation=>animation.cancel());
+ }
+ function glide(to,velocity=0){
   stopFlight();
   if(open||track.querySelector('.folder-scene.live'))flatten();
+  if(Math.abs(to-position)>1.8)to=Math.round(position)+Math.sign(to-position);
   target=to;
-  const start=position,started=performance.now();
-  if(reduced.matches||Math.abs(start-to)<.0003){position=to;paint();return}
-  function step(now){
-   const progress=Math.max(0,Math.min(1,(now-started)/800));
-   const remaining=(1-progress)**4;
-   position=to+(start-to)*remaining;
-   const done=reduced.matches||progress===1||Math.abs(to-position)*radius*2.1<.12;
-   if(done)position=to;
-   paint();
-   orbitFrame=done?0:requestAnimationFrame(step);
+  const start=position,distance=to-start;
+  if(reduced.matches||Math.abs(distance)<.001){position=to;paint();return}
+  const duration=Math.min(650,240+340*Math.abs(distance));
+  // Match release velocity and ease to zero, without overshooting the target.
+  const slope=Math.max(0,Math.min(2.5,velocity*duration/(1000*distance)));
+  const at=u=>start+distance*(u*u*(3-2*u)+slope*u*(1-u)*(1-u));
+  if(!track.animate){
+   const began=performance.now();
+   function step(now){
+    const u=Math.max(0,Math.min(1,(now-began)/duration));
+    position=at(u);paint();orbitFrame=u<1?requestAnimationFrame(step):0;
+   }
+   orbitFrame=requestAnimationFrame(step);return;
   }
-  orbitFrame=requestAnimationFrame(step);
+  // The browser interpolates all frames. JS only handles selection and completion.
+  const steps=Math.max(12,Math.ceil(36*Math.abs(distance)));
+  const points=Array.from({length:steps+1},(_,k)=>at(k/steps));
+  const animations=scenes.map((scene,i)=>scene.animate(points.map(p=>pose(i,p)),{duration,fill:'both'}));
+  const f=flight={at,duration,animations,timer:0};
+  let previous=Math.round(start);
+  const changes=[];
+  points.forEach((p,k)=>{
+   if(Math.round(p)!==previous){changes.push(k);previous=Math.round(p)}
+  });
+  function schedule(){
+   if(!changes.length||flight!==f)return;
+   const k=changes.shift();
+   f.timer=setTimeout(()=>{
+    if(flight!==f)return;
+    highlight(points[k]);schedule();
+   },Math.max(0,duration*k/steps-(animations[0].currentTime||0)));
+  }
+  schedule();
+  animations[0].onfinish=()=>{if(flight===f)stopFlight(true)};
  }
- function stopWheel(){wheelUntil=0;wheelDirection=0}
+ function stopWheel(){clearTimeout(wheelTimer);wheelTimer=0}
  function centre(i){
-  stopWheel();
+  stopWheel();stopFlight();
   glide(i+count*Math.round((position-i)/count));
  }
  dots.forEach((dot,i)=>dot.onclick=()=>centre(i));
@@ -987,7 +1021,8 @@ function mountFolder(){
   const scene=e.target.closest('.folder-scene');
   if(!scene||e.target.closest('a'))return;
   const i=scenes.indexOf(scene);
-  if(i===active&&target===Math.round(position)){
+  if(flight&&i===active&&wrap(target)===i)stopFlight();
+  if(i===active&&wrap(target)===i&&!wheelTimer){
    toggleFolder(scene,i);
   }else centre(i);
  };
@@ -1017,7 +1052,7 @@ function mountFolder(){
   speed+=((next-position)*1000/dt-speed)*(1-Math.exp(-dt/50));
   g.time=e.timeStamp;
   position=next;
-  if(!reduced.matches)paint();
+  requestPaint();
  };
  function finish(e){
   if(gesture?.id!==e.pointerId)return;
@@ -1037,7 +1072,7 @@ function mountFolder(){
    const dir=Math.sign(dx);
    destination=g.origin+dir*Math.max(1,Math.round((position-g.origin)*dir));
   }
-  glide(destination);
+  glide(destination,speed);
  }
  track.onpointerup=track.onpointercancel=finish;
  // Touch capture transfers from the original child to the track during a drag.
@@ -1059,18 +1094,31 @@ function mountFolder(){
   const raw=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
   if(!raw)return;
   e.preventDefault();
-  const now=performance.now(),dir=Math.sign(raw);
-  if((!e.deltaMode&&Math.abs(raw)<=3)||(dir===wheelDirection&&now<wheelUntil))return;
-  wheelDirection=dir;
-  wheelUntil=now+550;
-  glide(Math.round(target)+dir);
+  // Wheel notches move one folder. Continuous trackpad input follows the finger.
+  if(e.deltaMode||((Math.abs(raw)===100||Math.abs(raw)===120)&&!e.deltaX&&!wheelTimer)){
+   stopWheel();
+   glide(Math.round(target)+Math.sign(raw));
+   return;
+  }
+  if(!wheelTimer){
+   stopFlight();flatten();wheelStart=Math.round(position);
+  }
+  position+=raw/Math.min(450,Math.max(200,trackWidth*.45));
+  target=Math.round(position);
+  requestPaint();
+  stopWheel();
+  wheelTimer=setTimeout(()=>{
+   wheelTimer=0;
+   const travel=position-wheelStart;
+   glide(Math.abs(travel)>.13&&Math.abs(travel)<.5?wheelStart+Math.sign(travel):Math.round(position));
+  },90);
  },{passive:false});
  measure();paint();
  function resizeOrbit(){
   const previous=[radius,size,shrink];
   measure();
   if(previous[0]===radius&&previous[1]===size&&previous[2]===shrink)return;
-  paint();
+  if(flight)glide(target);else paint();
  }
  const observer=new ResizeObserver(resizeOrbit);
  observer.observe(track);
