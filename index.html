@@ -733,7 +733,7 @@ function mountFolder(){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const count=scenes.length,wrap=n=>((n%count)+count)%count;
  let active=-1,open=false,gesture=null,blockClick=false;
- let wheelStart=0,position=0,target=0,speed=0,frame=0,last=0,wheelTimer=0;
+ let wheelStart=0,position=0,target=0,speed=0,orbitFrame=0,last=0,wheelTimer=0;
 
  function select(index,expanded=false){
   if(active===wrap(index)&&open===expanded)return;
@@ -767,7 +767,7 @@ function mountFolder(){
  }
  // Exact critically damped spring. Preserve speed when the user changes direction.
  function tick(now){
-  frame=0;
+  orbitFrame=0;
   const dt=Math.min(.05,Math.max(0,(now-last)/1000));
   last=now;
   const rate=wheelTimer?21:9,decay=Math.exp(-rate*dt);
@@ -776,13 +776,13 @@ function mountFolder(){
   speed=(speed-rate*v*dt)*decay;
   if(reduced.matches||(Math.abs(target-position)<.0002&&Math.abs(speed)<.003)){
    position=target;speed=0;
-  }else frame=requestAnimationFrame(tick);
+  }else orbitFrame=requestAnimationFrame(tick);
   paint();
  }
  function glide(to){
   if(open)select(active,false);
   target=to;
-  if(!frame){last=performance.now();frame=requestAnimationFrame(tick)}
+  if(!orbitFrame){last=performance.now();orbitFrame=requestAnimationFrame(tick)}
  }
  function stopWheel(){clearTimeout(wheelTimer);wheelTimer=0}
  function centre(i){
@@ -813,7 +813,7 @@ function mountFolder(){
    g.drag=blockClick=true;
    track.setPointerCapture(g.id);
    track.classList.add('dragging');
-   stopWheel();cancelAnimationFrame(frame);frame=0;speed=0;
+   stopWheel();cancelAnimationFrame(orbitFrame);orbitFrame=0;speed=0;
    select(active,false);
    g.start=position;
    g.span=Math.max(140,Math.min(track.clientWidth*.56,scenes[0].offsetWidth*1.45));
@@ -864,7 +864,7 @@ function mountFolder(){
   glide(target+(e.deltaMode===1?Math.sign(raw):delta));
  },{passive:false});
  paint();
- releaseWall=()=>{controller.abort();stopWheel();cancelAnimationFrame(frame);releaseWall=()=>{}};
+ releaseWall=()=>{controller.abort();stopWheel();cancelAnimationFrame(orbitFrame);releaseWall=()=>{}};
  async function read(path,method='GET'){
   const session=await currentSession();if(!session)throw Error();
   const res=await fetch(projectUrl+'/rest/v1/'+path,{method,signal,headers:{apikey:publicKey,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:method==='POST'?'{}':undefined,cache:'no-store'});
