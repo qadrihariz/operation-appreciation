@@ -734,7 +734,7 @@ function mountFolder(){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const count=scenes.length,wrap=n=>((n%count)+count)%count;
  let active=-1,open=false,gesture=null,blockClick=false;
- let wheelStart=0,position=0,target=0,speed=0,orbitFrame=0,last=0,wheelTimer=0;
+ let position=0,target=0,speed=0,orbitFrame=0,wheelUntil=0,wheelDirection=0;
 
  // Closed folders are cached bitmaps. Keep links and the bracelet document off the track.
  const contents=scenes.map(scene=>{
@@ -838,7 +838,7 @@ function mountFolder(){
   if(redraw)return;
   const flush=()=>{
    if(signal.aborted)return;
-   if(gesture?.drag||orbitFrame||wheelTimer){redraw=setTimeout(flush,100);return}
+   if(gesture?.drag||orbitFrame){redraw=setTimeout(flush,100);return}
    redraw=0;dirty.forEach(drawPreview);dirty.clear();
   };
   redraw=setTimeout(flush,30);
@@ -902,7 +902,7 @@ function mountFolder(){
  }
 
  // Cache responsive geometry outside the drag and animation loops.
- let radius,shrink,size,trackWidth,flight=null;
+ let radius,shrink,size,trackWidth;
  function measure(){
   const css=getComputedStyle(track);
   size=scenes.find(scene=>!scene.classList.contains('open')).offsetWidth;
@@ -910,81 +910,43 @@ function mountFolder(){
   radius=size*Number(css.getPropertyValue('--radius'));
   shrink=Number(css.getPropertyValue('--shrink'));
  }
- function poseAt(i,p){
-  const angle=(i-p)*2*Math.PI/count;
-  const depth=1-Math.cos(angle),side=Math.sin(angle);
-  return {
-   transform:'translate(-50%,-50%) translate3d('+(radius*side).toFixed(3)+'px,'+(-.095*size*depth).toFixed(3)+'px,0) perspective(1200px) rotateY('+(-17*side).toFixed(3)+'deg) scale('+(1-shrink*depth).toFixed(5)+')',
-   opacity:1-.16*depth
-  };
- }
- function updateSelection(){
-  const nearest=Math.round(position);
-  if(active===wrap(nearest))return;
-  select(nearest,false);
-  scenes.forEach((scene,i)=>{scene.style.zIndex=i===active?'3':'1'});
- }
+ // All three cached previews share one continuous orbit, including during a drag.
  function paint(){
-  updateSelection();
-  scenes.forEach((scene,i)=>Object.assign(scene.style,poseAt(i,position)));
+  const nearest=wrap(Math.round(position));
+  if(nearest!==active)select(nearest,false);
+  for(let i=0;i<count;i++){
+   const theta=(i-position)*2*Math.PI/count;
+   const depth=1-Math.cos(theta);
+   const x=radius*Math.sin(theta),y=-.095*size*depth;
+   const style=scenes[i].style;
+   style.transform='translate(-50%,-50%) translate('+x+'px,'+y+'px) scale('+(1-shrink*depth)+')';
+   style.opacity=String(1-.16*depth);
+   const layer=i===nearest?'3':depth<1.5?'2':'1';
+   if(style.zIndex!==layer)style.zIndex=layer;
+  }
  }
  function stopFlight(){
-  cancelAnimationFrame(orbitFrame);orbitFrame=0;
-  if(!flight)return;
-  flight.forEach(animation=>animation.cancel());
-  if(root.isConnected&&!signal.aborted)paint();
-  flight=null;
- }
- // Run the same damped motion for direct wheel input and precomputed glides.
- function spring(from,velocity,to,rate,t){
-  const gap=from-to,v=velocity+rate*gap,decay=Math.exp(-rate*t);
-  return [to+(gap+v*t)*decay,(velocity-rate*v*t)*decay];
- }
- function tick(now){
+  if(orbitFrame)cancelAnimationFrame(orbitFrame);
   orbitFrame=0;
-  const dt=Math.min(.1,Math.max(0,(now-last)/1000));
-  last=now;
-  [position,speed]=spring(position,speed,target,wheelTimer?26:12,dt);
-  if(reduced.matches||(Math.abs(target-position)<.0003&&Math.abs(speed)<.005)){
-   position=target;speed=0;
-  }else orbitFrame=requestAnimationFrame(tick);
-  paint();
  }
  function glide(to){
-  if(open||track.querySelector('.folder-scene.live'))flatten();
-  if(flight)stopFlight();
-  target=to;
-  if(reduced.matches){stopFlight();position=to;speed=0;paint();return}
-  if(wheelTimer||!scenes[0].animate){
-   if(!orbitFrame){last=performance.now();orbitFrame=requestAnimationFrame(tick)}
-   return;
-  }
   stopFlight();
-  const from=position,velocity=speed;
-  const sample=t=>spring(from,velocity,to,12,t);
-  // End once the residual movement is less than a fraction of a pixel.
-  const points=[from];
-  for(let k=1;k<=60;k++){
-   const [p,v]=sample(k/50);
-   if(Math.abs(p-to)*radius*2.1<.35&&Math.abs(v)<.01)break;
-   points.push(p);
+  if(open||track.querySelector('.folder-scene.live'))flatten();
+  target=to;
+  const start=position,started=performance.now();
+  if(reduced.matches||Math.abs(start-to)<.0003){position=to;paint();return}
+  function step(now){
+   const progress=Math.max(0,Math.min(1,(now-started)/800));
+   const remaining=(1-progress)**4;
+   position=to+(start-to)*remaining;
+   const done=reduced.matches||progress===1||Math.abs(to-position)*radius*2.1<.12;
+   if(done)position=to;
+   paint();
+   orbitFrame=done?0:requestAnimationFrame(step);
   }
-  points.push(to);
-  const duration=(points.length-1)*20;
-  flight=scenes.map((scene,i)=>scene.animate(points.map(p=>poseAt(i,p)),{duration,fill:'both'}));
-  // Only update captions and stacking when a different folder comes forward.
-  function syncOrbit(){
-   const ms=flight[0].currentTime||0;
-   if(ms>=duration||flight[0].playState==='finished'||reduced.matches){
-    position=to;speed=0;stopFlight();return;
-   }
-   [position,speed]=sample(ms/1000);
-   updateSelection();
-   orbitFrame=requestAnimationFrame(syncOrbit);
-  }
-  orbitFrame=requestAnimationFrame(syncOrbit);
+  orbitFrame=requestAnimationFrame(step);
  }
- function stopWheel(){clearTimeout(wheelTimer);wheelTimer=0}
+ function stopWheel(){wheelUntil=0;wheelDirection=0}
  function centre(i){
   stopWheel();
   glide(i+count*Math.round((position-i)/count));
@@ -1025,7 +987,7 @@ function mountFolder(){
   const scene=e.target.closest('.folder-scene');
   if(!scene||e.target.closest('a'))return;
   const i=scenes.indexOf(scene);
-  if(i===active&&!wheelTimer&&target===Math.round(position)){
+  if(i===active&&target===Math.round(position)){
    toggleFolder(scene,i);
   }else centre(i);
  };
@@ -1041,7 +1003,7 @@ function mountFolder(){
   const dx=e.clientX-g.x;
   if(!g.drag){
    if(Math.abs(dx)<5||Math.abs(dx)<Math.abs(e.clientY-g.y))return;
-   g.span=Math.max(140,Math.min(trackWidth*.56,size*1.45));
+   g.span=Math.max(140,Math.min(trackWidth*(trackWidth < 741 ? .4 : .27),size*1.25));
    g.drag=blockClick=true;
    track.setPointerCapture(g.id);
    track.classList.add('dragging');
@@ -1055,7 +1017,7 @@ function mountFolder(){
   speed+=((next-position)*1000/dt-speed)*(1-Math.exp(-dt/50));
   g.time=e.timeStamp;
   position=next;
-  if(!reduced.matches&&!orbitFrame)orbitFrame=requestAnimationFrame(()=>{orbitFrame=0;paint()});
+  if(!reduced.matches)paint();
  };
  function finish(e){
   if(gesture?.id!==e.pointerId)return;
@@ -1097,26 +1059,18 @@ function mountFolder(){
   const raw=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
   if(!raw)return;
   e.preventDefault();
-  const pixels=raw*(e.deltaMode===1?20:e.deltaMode===2?400:1);
-  const delta=Math.max(-1,Math.min(1,pixels/Math.min(320,trackWidth*.72)));
-  if(!wheelTimer){wheelStart=Math.round(position);target=position}
-  stopWheel();
-  wheelTimer=setTimeout(()=>{
-   wheelTimer=0;
-   const travel=target-wheelStart;
-   glide(Math.abs(travel)>.1&&Math.abs(travel)<.5?wheelStart+Math.sign(travel):Math.round(target));
-  },125);
-  glide(target+(e.deltaMode===1?Math.sign(raw):delta));
+  const now=performance.now(),dir=Math.sign(raw);
+  if((!e.deltaMode&&Math.abs(raw)<=3)||(dir===wheelDirection&&now<wheelUntil))return;
+  wheelDirection=dir;
+  wheelUntil=now+550;
+  glide(Math.round(target)+dir);
  },{passive:false});
  measure();paint();
  function resizeOrbit(){
   const previous=[radius,size,shrink];
   measure();
   if(previous[0]===radius&&previous[1]===size&&previous[2]===shrink)return;
-  const resume=!!flight;
-  if(resume)stopFlight();
   paint();
-  if(resume)glide(target);
  }
  const observer=new ResizeObserver(resizeOrbit);
  observer.observe(track);
