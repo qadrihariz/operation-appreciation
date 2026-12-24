@@ -241,13 +241,10 @@ body { isolation:isolate; background:#fff1dd; }
 footer { background:#fff5e6dc; }
 .attachment{display:grid;gap:7px;margin:10px 0;font:400 15px/1.3 var(--heading)}.attachment input{max-width:100%;font:inherit}.attachment .attachment-preview{max-height:150px;object-fit:contain}.attachment button{justify-self:start}.attachment [hidden]{display:none}.reader .copy img{object-fit:contain;max-height:50svh}
 main:has(.folder-home){max-width:1500px;padding-inline:0;overflow:clip}
-.folder-track{position:relative;width:100%;--size:min(41vw,56vh,510px);height:calc(var(--size)*1.16);touch-action:pan-y;user-select:none}
-.folder-track::before,.folder-track::after{content:"";position:absolute;left:50%;pointer-events:none;border-radius:50%;transform-origin:center;transform:translateX(-50%) rotateX(66deg)}
-.folder-track::before{z-index:0;bottom:-1.5%;width:min(96%,calc(var(--size)*2.7));height:clamp(118px,19vw,205px);background:linear-gradient(155deg,#fff9e8 0%,#e5d6bf 48%,#b9a48a 100%);border:2px solid #8d765d;box-shadow:0 17px 0 #8d765d,0 21px 0 #604f3e,0 28px 28px #392a1d33,inset 0 5px 12px #fff9}
-.folder-track::after{z-index:1;bottom:0;width:min(88%,calc(var(--size)*2.45));height:clamp(98px,16vw,174px);background:repeating-conic-gradient(from 0deg,#d9c7a9 0deg 2deg,#f8edda 2deg 60deg);border:2px solid #a58b6a;box-shadow:inset 0 0 0 9px #fff8,inset 0 0 0 11px #a58b6a55,0 4px 9px #59452c22;transform:translateX(-50%) rotateX(66deg) rotate(var(--turntable-angle,0deg));transition:transform .72s cubic-bezier(.2,.78,.2,1)}
-.folder-track .folder-scene{width:var(--size);position:absolute;left:50%;bottom:0;transition:transform .48s ease;transform:translateX(-50%);z-index:2}
-.folder-scene[data-place=left]{transform:translateX(-142%) scale(.72);z-index:1}
-.folder-scene[data-place=right]{transform:translateX(42%) scale(.72);z-index:1}
+.folder-track{position:relative;width:100%;--size:min(41vw,56vh,510px);height:calc(var(--size)*1.16);touch-action:pan-y;user-select:none;perspective:1200px;perspective-origin:50% 62%;transform-style:preserve-3d}
+.folder-track .folder-scene{width:var(--size);position:absolute;left:50%;bottom:0;transform-origin:50% 82%;backface-visibility:hidden;will-change:transform;transition:transform .82s cubic-bezier(.22,.72,.18,1),opacity .82s cubic-bezier(.22,.72,.18,1);transform:translateX(-50%) translateZ(45px);z-index:2}
+.folder-scene[data-place=left]{transform:translateX(-142%) rotateY(22deg) scale(.72);opacity:.82;z-index:1}
+.folder-scene[data-place=right]{transform:translateX(42%) rotateY(-22deg) scale(.72);opacity:.82;z-index:1}
 .folder-track .folder-note[hidden]{display:none}
 .folder-track .folder-note{--w:43%;--h:40%}
 .folder-track .folder-note:nth-child(1),.folder-track .folder-note:nth-child(3){z-index:1}
@@ -708,11 +705,9 @@ function home(){
 function mountFolder(){
  const root=document.querySelector('.folder-home');if(!root)return;
  const track=root.querySelector('.folder-track'), scenes=[...track.children], dots=[...root.querySelector('.slide-dots').children];
- let active=0,turntableAngle=0,open=false,gesture=null,blockClick=false;
+ let active=0,open=false,gesture=null,blockClick=false;
  function show(index,expanded=false){
-  const next=(index+3)%3,step=(next-active+3)%3;
-  if(step)turntableAngle+=(step===2?-1:1)*120;
-  active=next;track.style.setProperty('--turntable-angle',turntableAngle+'deg');open=expanded;
+  active=(index+3)%3;open=expanded;
   scenes.forEach((scene,i)=>{
    const delta=(i-active+3)%3;
    scene.dataset.place=['centre','right','left'][delta];
