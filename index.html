@@ -679,15 +679,14 @@ body>header nav :is(a,button){white-space:nowrap}
  .folder-home .folder-track{--radius:1.328;--shrink:.213}
 }
 .folder-home .folder-track .folder-scene{
- left:50%;transition:none;
- transform:translate(-50%,-50%)
-   translate3d(calc(var(--size) * var(--radius) * var(--side)),calc(var(--size) * -.095 * var(--depth)),0)
-   perspective(1200px) rotateY(calc(-17deg * var(--side)))
-   scale(calc(1 - var(--shrink) * var(--depth)));
- opacity:calc(1 - .16 * var(--depth));
+ left:50%;transition:none;will-change:transform,opacity;
 }
 .folder-track.dragging,.folder-track.dragging *{cursor:grabbing}
+.slide-heading :is(h1,p){display:grid}
+.slide-heading :is(h1,p)>span{grid-area:1/1;align-self:center;visibility:hidden;opacity:0}
+.slide-heading :is(h1,p)>span.current{visibility:visible;opacity:1}
 @media(prefers-reduced-motion:no-preference){
+ .slide-heading :is(h1,p)>span{transition:opacity .14s ease}
  .folder-home .folder-track .folder-scene.open{transition:width .52s cubic-bezier(.2,.78,.2,1)}
 }
 </style><link rel="stylesheet" href="profile.css?v=75a2c31"><link rel="stylesheet" href="toast.css"><script src="toast.js"></script><script src="profile.js?v=75a2c31"></script></head><body class="locked"><div class="campaign-background" aria-hidden="true"></div><section id="entrance" aria-label="Kollectives account"><div class="account-panel">
@@ -735,6 +734,14 @@ function mountFolder(){
  let active=-1,open=false,gesture=null,blockClick=false;
  let wheelStart=0,position=0,target=0,speed=0,orbitFrame=0,last=0,wheelTimer=0;
 
+ // Reserve the tallest caption so a wrapped title never moves the track.
+ const captions=[...root.querySelectorAll('.slide-heading > *')].map((line,k)=>
+  homeSlides.map(slide=>{
+   const span=document.createElement('span');
+   span.textContent=slide[k+1];
+   line.append(span);
+   return span;
+  }));
  function select(index,expanded=false){
   if(active===wrap(index)&&open===expanded)return;
   active=wrap(index);open=expanded;
@@ -747,11 +754,7 @@ function mountFolder(){
    button.setAttribute('aria-expanded',String(!delta&&open));
    dots[i].setAttribute('aria-current',String(!delta));
   });
-  const heading=root.querySelector('.slide-heading');
-  if(heading.firstChild.textContent!==homeSlides[active][1]){
-   heading.firstChild.textContent=homeSlides[active][1];heading.lastChild.textContent=homeSlides[active][2];
-   if(!reduced.matches)heading.animate([{opacity:.4},{opacity:1}],220);
-  }
+  captions.forEach(line=>line.forEach((span,i)=>span.classList.toggle('current',i===active)));
  }
 
  // One unit of travel is the angle between adjacent folders.
@@ -759,10 +762,12 @@ function mountFolder(){
   select(Math.round(position),open);
   scenes.forEach((scene,i)=>{
    const angle=(i-position)*2*Math.PI/count;
-   const depth=1-Math.cos(angle);
-   scene.style.setProperty('--side',Math.sin(angle).toFixed(5));
-   scene.style.setProperty('--depth',depth.toFixed(5));
-   scene.style.zIndex=String(201-Math.round(depth*100));
+   const depth=1-Math.cos(angle),side=Math.sin(angle);
+   // Keep frame updates on the folder itself, away from the preview contents.
+   scene.style.transform='translate(-50%,-50%) translate3d(calc(var(--size) * var(--radius) * '+side.toFixed(6)+'),calc(var(--size) * '+(-.095*depth).toFixed(6)+'),0) perspective(1200px) rotateY('+(-17*side).toFixed(4)+'deg) scale(calc(1 - var(--shrink) * '+depth.toFixed(6)+'))';
+   scene.style.opacity=String(1-.16*depth);
+   const layer=String(i===active?3:depth<1.5?2:1);
+   if(scene.style.zIndex!==layer)scene.style.zIndex=layer;
   });
  }
  // Exact critically damped spring. Preserve speed when the user changes direction.
@@ -770,11 +775,11 @@ function mountFolder(){
   orbitFrame=0;
   const dt=Math.min(.05,Math.max(0,(now-last)/1000));
   last=now;
-  const rate=wheelTimer?21:9,decay=Math.exp(-rate*dt);
+  const rate=wheelTimer?21:12,decay=Math.exp(-rate*dt);
   const gap=position-target,v=speed+rate*gap;
   position=target+(gap+v*dt)*decay;
   speed=(speed-rate*v*dt)*decay;
-  if(reduced.matches||(Math.abs(target-position)<.0002&&Math.abs(speed)<.003)){
+  if(reduced.matches||(Math.abs(target-position)<.0003&&Math.abs(speed)<.005)){
    position=target;speed=0;
   }else orbitFrame=requestAnimationFrame(tick);
   paint();
@@ -794,7 +799,7 @@ function mountFolder(){
   const scene=e.target.closest('.folder-scene');
   if(!scene||e.target.closest('a'))return;
   const i=scenes.indexOf(scene);
-  if(i===active&&Math.abs(position-i-count*Math.round((position-i)/count))<.01&&!wheelTimer&&target===Math.round(position)){
+  if(i===active&&!wheelTimer&&target===Math.round(position)){
    select(i,!open);
   }else centre(i);
  };
@@ -810,31 +815,45 @@ function mountFolder(){
   const dx=e.clientX-g.x;
   if(!g.drag){
    if(Math.abs(dx)<5||Math.abs(dx)<Math.abs(e.clientY-g.y))return;
+   g.span=Math.max(140,Math.min(track.clientWidth*.56,scenes.find(scene=>!scene.classList.contains('open')).offsetWidth*1.45));
    g.drag=blockClick=true;
    track.setPointerCapture(g.id);
    track.classList.add('dragging');
    stopWheel();cancelAnimationFrame(orbitFrame);orbitFrame=0;speed=0;
    select(active,false);
    g.start=position;
-   g.span=Math.max(140,Math.min(track.clientWidth*.56,scenes[0].offsetWidth*1.45));
+   g.origin=Math.round(position);
   }
   const next=g.start-dx/g.span;
   const dt=Math.max(1,e.timeStamp-g.time);
   speed+=((next-position)*1000/dt-speed)*(1-Math.exp(-dt/50));
   g.time=e.timeStamp;
   position=next;
-  if(!reduced.matches)paint();
+  if(!reduced.matches&&!orbitFrame)orbitFrame=requestAnimationFrame(()=>{orbitFrame=0;paint()});
  };
  function finish(e){
   if(gesture?.id!==e.pointerId)return;
   const g=gesture;gesture=null;
   if(!g.drag)return;
+  cancelAnimationFrame(orbitFrame);orbitFrame=0;
   track.classList.remove('dragging');
-  if(e.type!=='pointerup'||e.timeStamp-g.time>85)speed=0;
+  if(e.type!=='pointerup'){speed=0;glide(Math.round(position));return}
+  const dx=g.x-e.clientX;
+  position=g.start+dx/g.span;
+  if(e.timeStamp-g.time>85)speed=0;
   speed=Math.max(-4,Math.min(4,speed));
-  glide(Math.round(position+speed*.16));
+  const threshold=Math.min(42,g.span*.14);
+  const swipe=Math.abs(dx)>=threshold||(Math.abs(dx)>=12&&speed*dx>0&&Math.abs(speed)>1);
+  let destination=Math.round(position);
+  if(swipe){
+   const dir=Math.sign(dx);
+   destination=g.origin+dir*Math.max(1,Math.round((position-g.origin)*dir));
+  }
+  glide(destination);
  }
- track.onpointerup=track.onpointercancel=track.onlostpointercapture=finish;
+ track.onpointerup=track.onpointercancel=finish;
+ // Touch capture transfers from the original child to the track during a drag.
+ track.onlostpointercapture=e=>{if(e.target===track&&!track.hasPointerCapture(e.pointerId))finish(e)};
  track.addEventListener('click',e=>{
   if(blockClick&&e.detail){e.preventDefault();e.stopImmediatePropagation();blockClick=false}
  },true);
@@ -854,12 +873,12 @@ function mountFolder(){
   e.preventDefault();
   const pixels=raw*(e.deltaMode===1?20:e.deltaMode===2?400:1);
   const delta=Math.max(-1,Math.min(1,pixels/Math.min(320,track.clientWidth*.72)));
-  if(!wheelTimer)wheelStart=target=position;
+  if(!wheelTimer){wheelStart=Math.round(position);target=position}
   stopWheel();
   wheelTimer=setTimeout(()=>{
    wheelTimer=0;
    const travel=target-wheelStart;
-   glide(Math.round(target+(Math.abs(travel)>.15&&Math.abs(travel)<.5?Math.sign(travel)*.36:0)));
+   glide(Math.abs(travel)>.1&&Math.abs(travel)<.5?wheelStart+Math.sign(travel):Math.round(target));
   },125);
   glide(target+(e.deltaMode===1?Math.sign(raw):delta));
  },{passive:false});
